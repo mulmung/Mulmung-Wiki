@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>물멍위키</title>
+<meta name="description" content="모바일 게임 슬레이어 키우기의 공략 앱입니다. 다음 승급, 오늘 할 일, 다이아와 제작 순서를 체크하고 스킬 세팅과 블랙 오브 계산기를 씁니다. 흰 바탕에 파란 포인트와 유리 느낌 메뉴이며 블랙 테마가 있습니다. 게임 가이드, 위키, 도감 앱입니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#FFFFFF;color-scheme:light;overflow:hidden}
+body[data-tone=dark]{background:#000000;color-scheme:dark}
+#frame{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#pages,.page,#menu{position:absolute;inset:0}
+.page{animation:come .22s ease-out}
+#nav{position:absolute;left:14px;right:14px;bottom:20px}
+.scroll::-webkit-scrollbar{display:none}
+button{transition:scale .16s}
+button:active{scale:.97}
+.scrim:active{scale:1}
+:focus-visible{outline:3px solid #5B8CFF;outline-offset:2px}
+@keyframes come{from{transform:translateY(10px)}}
+@media (min-width:640px) and (min-height:600px){
+body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{background:#14161B}
+#frame{width:420px;height:min(900px,calc(100dvh - 32px));border-radius:40px;box-shadow:0 24px 60px rgba(15,25,55,.18)}
+}
+.app{--bg:#FFFFFF;--ink:#14171F;--sub:#5A6170;--soft:#F1F4F9;--off:#E3E7EF;--line:#E6EAF1;--seg:#FFFFFF;--acc:#1B5CFF;--blue:#1B5CFF;--halo:none;--fire:#FDE7E0;--fireInk:#A63312;--water:#E1ECFF;--waterInk:#1D4C9E;--wind:#D9F3EB;--windInk:#0A5F50;--earth:#F8EBCB;--earthInk:#6E4B00;--navBg:rgba(236,241,250,.55);--navRim:inset 0 1.5px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.8),0 0 0 1px rgba(20,30,60,.07),0 12px 28px rgba(20,30,60,.18);--navPill:rgba(255,255,255,.8);--navOff:#4A5160;--glass:rgba(240,244,252,.74);--tile:rgba(255,255,255,.72);--scrim:rgba(18,26,48,.26);--hair:rgba(20,30,60,.08);--sheet:#FFFFFF;--cell:#F1F4F9;--hole:#E0E5EE;--wpf:none}
+.app[data-t=dark]{--bg:#000000;--ink:#F5F6F8;--sub:#A3AAB8;--soft:#17191F;--off:#2A2E37;--line:#262A33;--seg:#434956;--acc:#2A64F6;--blue:#82AAFF;--halo:radial-gradient(circle,#3C4F86 0%,rgba(60,79,134,.35) 42%,transparent 68%);--fire:#4A2A28;--fireInk:#F7A48C;--water:#1E3A63;--waterInk:#A3C8FF;--wind:#14483F;--windInk:#79E0C4;--earth:#4A3B1A;--earthInk:#EDC877;--navBg:rgba(52,57,68,.5);--navRim:inset 0 1px 1px rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.09),0 14px 30px rgba(0,0,0,.6);--navPill:rgba(255,255,255,.15);--navOff:#D0D5DE;--glass:rgba(26,29,37,.76);--tile:rgba(255,255,255,.09);--scrim:rgba(0,0,0,.5);--hair:rgba(255,255,255,.1);--sheet:#17191F;--cell:#262A33;--hole:#343945;--wpf:drop-shadow(0 0 1px rgba(255,255,255,.75))}
+.app input::placeholder{color:var(--sub);opacity:1}
+.drawer{animation:drawer .34s cubic-bezier(.2,.9,.25,1)}.scrim{animation:scrim .25s}
+.sheet{animation:sheet .34s cubic-bezier(.2,.9,.25,1)}@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes drawer{from{transform:translateX(105%)}}@keyframes scrim{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.drawer,.scrim,.sheet{animation:none}}
+.wp{display:block;filter:var(--wpf);image-rendering:pixelated;background:url(souls.png) 0 0/1000% 1000%}
+.sk,.sp,.pr{display:block;image-rendering:pixelated}
+.sk{background-image:url(skills.png);background-size:800% 600%}
+.sp{background-image:url(spirits.png);background-size:600% 400%}
+.pr{background-image:url(tiers.png);background-size:500% 500%}
+.bs{display:block;aspect-ratio:1;background-image:url(beasts.png);background-size:500% 100%;filter:drop-shadow(0 0 1px rgba(20,30,60,.55))}
+.app[data-t=dark] .bs{filter:var(--wpf)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="frame"><div id="pages"></div><div id="nav"></div><div id="menu" hidden></div></main>
+<!-- 모험 -->
+<template id="t-AAdventure">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<h1 style="flex: none; margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">모험</h1>
+<sc-for list="{{groups}}" as="g"><section style="flex: none; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0 0 4px; font-size: 21px; font-weight: 700; letter-spacing: -0.03em">{{g.name}}</h2><sc-for list="{{g.items}}" as="a"><div style="padding: 18px 20px; border-radius: 24px; background: var(--soft); display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 700; letter-spacing: -0.02em">{{a.name}}</span><span style="font-size: 14px; color: var(--sub)">{{a.note}}</span></span><span style="flex: none; display: flex; gap: 6px"><sc-for list="{{a.tags}}" as="t"><span style="padding: 5px 12px; border-radius: 15px; background: {{t.bg}}; color: {{t.ink}}; font-size: 14px; font-weight: 600">{{t.name}}</span></sc-for></span></div></sc-for></section></sc-for>
+<button type="button" onClick="{{toFaq}}" style="flex: none; min-height: 54px; border: 0; border-radius: 18px; background: var(--acc); color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer">스크롤 쓰는 순서 보기</button>
+</div>
+</div>
+</template>
+
+<!-- 전체 진로 -->
+<template id="t-ACareer">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="flex: none; display: flex; align-items: baseline; justify-content: space-between"><h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">전체 진로</h1><span style="font-weight: 600; color: var(--blue)">{{count}}</span></div>
+<section style="flex: none; padding: 24px; border-radius: 28px; background: var(--soft); display: flex; flex-direction: column; gap: 18px"><div style="display: flex; flex-direction: column; gap: 4px"><span style="color: var(--sub)">{{when}}</span><span style="font-size: 26px; font-weight: 700; line-height: 1.25; letter-spacing: -0.03em">{{name}}</span><span style="font-weight: 600; color: var(--blue)">{{goal}}</span></div><button type="button" onClick="{{act}}" style="min-height: 52px; border: 0; border-radius: 18px; background: {{btn}}; color: {{btnInk}}; font: inherit; font-weight: 600; cursor: pointer">{{actText}}</button></section>
+<section aria-label="전체 단계" style="flex: none; display: flex; flex-direction: column"><sc-for list="{{steps}}" as="s"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="padding: 0; border: 0; background: transparent; color: {{s.ink}}; font: inherit; text-align: left; display: flex; gap: 16px; cursor: pointer"><span style="flex: none; width: 32px; height: 62px; display: flex; flex-direction: column; align-items: center"><span style="flex: none; width: 32px; height: 32px; border-radius: 16px; background: {{s.dot}}; color: {{s.num}}; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{s.n}}</span><span style="flex: 1; width: 3px; background: {{s.line}}"></span></span><span style="min-height: 32px; display: flex; flex-direction: column; padding-top: 4px"><span style="font-weight: {{s.weight}}">{{s.name}}</span><span style="font-size: 14px; color: var(--sub)">{{s.goal}}</span></span></button></sc-for></section>
+</div>
+</div>
+</template>
+
+<!-- 제작 순서 -->
+<template id="t-ACraft">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 24px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em">제작 순서</h1>
+<div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: var(--off)">
+<sc-for list="{{tabs}}" as="t">
+<button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 44px; border: 0; border-radius: 12px; background: {{t.bg}}; color: {{t.ink}}; font: inherit; font-weight: 600; cursor: pointer">{{t.name}}</button>
+</sc-for>
+</div>
+<section style="flex: none; padding: 24px; border-radius: 24px; background: var(--soft); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 26px; font-weight: 700; line-height: 1.25; letter-spacing: -0.03em">{{next}}</div>
+<div style="color: var(--sub)">{{need}}</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="flex: 1; font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.03em">{{have}}<span style="font-size: 20px; font-weight: 500; color: var(--sub)"> / {{goal}}</span></div>
+<button type="button" aria-label="보유 수 줄이기" onClick="{{less}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--off); color: var(--ink); font: inherit; font-size: 20px; cursor: pointer">−</button>
+<button type="button" aria-label="보유 수 늘리기" onClick="{{more}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--off); color: var(--ink); font: inherit; font-size: 20px; cursor: pointer">+</button>
+</div>
+<button type="button" onClick="{{make}}" style="min-height: 52px; border: 0; border-radius: 16px; background: {{btn}}; color: {{btnInk}}; font: inherit; font-weight: 600; cursor: pointer">{{makeText}}</button>
+</section>
+<section aria-label="전체 순서" style="flex: none; padding: 4px 0; border-radius: 24px; background: var(--soft); display: flex; flex-direction: column">
+<sc-for list="{{rows}}" as="r">
+<button type="button" aria-pressed="{{r.on}}" onClick="{{r.pick}}" style="min-height: 56px; padding: 0 0 0 20px; border: 0; background: transparent; color: {{r.ink}}; font: inherit; text-align: left; display: flex; align-items: center; gap: 14px; cursor: pointer">
+<span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: {{r.dot}}; color: {{r.num}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">{{r.n}}</span>
+<span style="flex: 1; min-width: 0; min-height: 56px; box-sizing: border-box; padding-right: 20px; border-bottom: 1px solid {{r.rule}}; display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-weight: {{r.weight}}">{{r.name}}</span><span style="font-size: 14px; color: var(--sub)">{{r.cost}}</span></span>
+</button>
+</sc-for>
+</section>
+</div>
+</div>
+</template>
+
+<!-- 다이아 순서 -->
+<template id="t-ADiamond">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 24px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em">다이아 순서</h1>
+<span style="color: var(--sub); font-weight: 500">{{count}}</span>
+</div>
+<section style="flex: none; padding: 24px; border-radius: 24px; background: var(--soft); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 26px; font-weight: 700; line-height: 1.25; letter-spacing: -0.03em">{{name}}</div>
+<div style="color: var(--sub)">{{body}}</div>
+</div>
+<sc-if value="{{isSpirit}}">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 14px">
+<div><div class="sp" role="img" aria-label="신화 노아" style="width: 68px; height: 68px; margin: 0 auto; background-position: 60% 100%"></div><div style="font-weight: 600">노아</div><div style="color: var(--sub)">신화</div></div>
+<div><div class="sp" role="img" aria-label="신화 살라" style="width: 68px; height: 68px; margin: 0 auto; background-position: 0% 66.667%"></div><div style="font-weight: 600">살라</div><div style="color: var(--sub)">신화</div></div>
+<div><div class="sp" role="img" aria-label="신화 제피" style="width: 68px; height: 68px; margin: 0 auto; background-position: 0% 100%"></div><div style="font-weight: 600">제피</div><div style="color: var(--sub)">신화</div></div>
+<div><div class="sp" role="img" aria-label="토드" style="width: 68px; height: 68px; margin: 0 auto; background-position: 60% 0%"></div><div style="font-weight: 600">토드</div><div style="color: var(--sub)">스킬만</div></div>
+</div>
+</sc-if>
+<sc-if value="{{isFirst}}">
+<button type="button" role="switch" aria-checked="{{pack}}" onClick="{{togglePack}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span>신입 슬레이어 패키지 구매</span><span style="width: 52px; height: 32px; box-sizing: border-box; padding: 3px; border-radius: 16px; background: {{track}}; display: flex; justify-content: {{side}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFF"></span></span></button>
+</sc-if>
+<button type="button" onClick="{{act}}" style="min-height: 52px; border: 0; border-radius: 16px; background: {{btn}}; color: {{btnInk}}; font: inherit; font-weight: 600; cursor: pointer">{{actText}}</button>
+</section>
+<section aria-label="전체 단계" style="flex: none; padding: 4px 0; border-radius: 24px; background: var(--soft); display: flex; flex-direction: column">
+<sc-for list="{{steps}}" as="s">
+<button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="min-height: 56px; padding: 0 0 0 20px; border: 0; background: transparent; color: {{s.ink}}; font: inherit; text-align: left; display: flex; align-items: center; gap: 14px; cursor: pointer">
+<span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: {{s.dot}}; color: {{s.num}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">{{s.n}}</span>
+<span style="flex: 1; min-width: 0; min-height: 56px; box-sizing: border-box; padding-right: 20px; border-bottom: 1px solid {{s.rule}}; display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-weight: {{s.weight}}">{{s.name}}</span><span style="font-size: 14px; color: var(--sub)">{{s.goal}}</span></span>
+</button>
+</sc-for>
+</section>
+</div>
+</div>
+</template>
+
+<!-- 사역마와 비스트 -->
+<template id="t-AFamiliar">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<h1 style="flex: none; margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">사역마와 비스트</h1>
+<div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 18px; background: var(--off)"><sc-for list="{{tabs}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 44px; border: 0; border-radius: 14px; background: {{t.bg}}; color: {{t.ink}}; font: inherit; font-weight: 600; cursor: pointer">{{t.name}}</button></sc-for></div>
+<sc-if value="{{fam}}"><section style="flex: none; display: flex; flex-direction: column; gap: 18px"><div aria-live="polite" style="padding: 22px 20px; border-radius: 26px; background: linear-gradient(160deg, #14224A, #0A0F1E); color: #FFFFFF; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; color: #B9C6E6">내 조합</span><span style="font-size: 38px; font-weight: 700; line-height: 1.2; letter-spacing: -0.04em">{{combo}}</span><span style="font-size: 15px; color: #B9C6E6">{{comboNote}}</span></div><sc-for list="{{groups}}" as="g"><div role="group" aria-label="{{g.name}} 사역마" style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; justify-content: space-between; gap: 10px; font-size: 15px"><span style="flex: none; font-weight: 600">{{g.name}}</span><span style="color: var(--sub); text-align: right">{{g.why}}</span></span><div style="padding: 4px; border-radius: 18px; background: var(--off); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))"><sc-for list="{{g.opts}}" as="o"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="height: 48px; padding: 0; border: 0; border-radius: 14px; background: {{o.bg}}; color: {{o.ink}}; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{o.name}}</button></sc-for></div></div></sc-for></section></sc-if>
+<sc-if value="{{beast}}"><section style="flex: none; display: flex; flex-direction: column; gap: 18px"><div role="group" aria-label="비스트 고르기" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px"><sc-for list="{{beasts}}" as="b"><button type="button" aria-label="{{b.name}}" aria-pressed="{{b.on}}" onClick="{{b.pick}}" style="padding: 4px; border: 0; border-radius: 16px; background: var(--soft); box-shadow: {{b.ring}}; cursor: pointer"><span class="bs" aria-hidden="true" style="background-position: {{b.at}}"></span></button></sc-for></div>
+<div style="display: flex; flex-direction: column; align-items: center"><div style="width: 200px; margin: -18px 0 -14px; background-image: var(--halo)"><div class="bs" role="img" aria-label="{{now.name}}" style="background-position: {{now.at}}"></div></div><h2 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.04em">{{now.name}}</h2><span style="font-weight: 600; color: var(--blue)">{{now.kind}}</span></div>
+<div style="padding: 18px 20px; border-radius: 24px; background: var(--soft); display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 15px; font-weight: 500; color: var(--sub)">스킬 효과</h3><p style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.5">{{now.skill}}</p></div>
+<div style="display: flex; flex-direction: column"><h3 style="margin: 0; font-size: 15px; font-weight: 500; color: var(--sub)">보유 효과</h3><sc-for list="{{now.holds}}" as="h"><div style="padding: 13px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px"><span>{{h.name}}</span><span style="flex: none; font-weight: 700">{{h.value}}</span></div></sc-for><p style="margin: 12px 0 0; font-size: 14px; color: var(--sub)">{{now.base}} 기준이에요. 각성과 친밀도에 따라 달라져요.</p></div></section></sc-if>
+<section style="flex: none; display: flex; align-items: center; justify-content: space-between"><div style="display: flex; flex-direction: column; gap: 6px"><span style="color: var(--sub)">열리는 승급</span><span style="font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">{{tier}}</span><span style="font-weight: 600; color: var(--blue)">{{stage}} 스테이지</span></div><div style="flex: none; width: 150px; height: 150px; margin-right: -10px; background-image: var(--halo)"><div class="pr" role="img" aria-label="{{tier}} 캐릭터" style="width: 150px; height: 150px; background-position: {{sprite}}"></div></div></section>
+<button type="button" onClick="{{toPromo}}" style="flex: none; min-height: 54px; border: 0; border-radius: 18px; background: var(--acc); color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer">승급 단계 보기</button>
+<sc-if value="{{fam}}"><section style="flex: none; display: flex; flex-direction: column"><h2 style="margin: 0 0 6px; font-size: 21px; font-weight: 700; letter-spacing: -0.03em">키우는 법</h2><sc-for list="{{tips}}" as="p"><div style="padding: 10px 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{p.t}}</span><span style="color: var(--sub)">{{p.d}}</span></div></sc-for></section></sc-if>
+</div>
+</div>
+</template>
+
+<!-- FAQ -->
+<template id="t-AFaq">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<h1 style="flex: none; margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">FAQ</h1>
+<section style="flex: none; padding: 22px 24px; border-radius: 28px; background: var(--acc); color: #FFFFFF; display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.03em">골드 12배 만들기</h2><div style="display: flex; align-items: center; justify-content: space-between; text-align: center"><span style="display: flex; flex-direction: column"><b style="font-size: 26px; line-height: 1.2">2배</b><span style="font-size: 14px">핫타임</span></span><span>×</span><span style="display: flex; flex-direction: column"><b style="font-size: 26px; line-height: 1.2">3배</b><span style="font-size: 14px">스크롤</span></span><span>×</span><span style="display: flex; flex-direction: column"><b style="font-size: 26px; line-height: 1.2">2배</b><span style="font-size: 14px">이벤트</span></span><span>=</span><span style="display: flex; flex-direction: column"><b style="font-size: 34px; line-height: 1.2; letter-spacing: -0.03em">12배</b><span style="font-size: 14px">골드</span></span></div><p style="margin: 0; font-size: 15px">겹친 시간을 용의 협곡과 폐쇄된 대광산에 몰아주는 것이 핵심입니다.</p></section>
+<section style="flex: none; display: flex; flex-direction: column"><h2 style="margin: 0 0 6px; font-size: 21px; font-weight: 700; letter-spacing: -0.03em">스크롤, 핫타임, 버프</h2><sc-for list="{{fx}}" as="f"><div><button type="button" aria-expanded="{{f.on}}" onClick="{{f.flip}}" style="width: 100%; min-height: 64px; padding: 6px 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{f.t}}</span><span style="font-size: 14px; color: var(--sub)">{{f.e}}</span></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; transform: {{f.turn}}"><path d="M6 9l6 6 6-6"></path></svg></button><sc-if value="{{f.on}}"><div style="margin: 4px 0 12px; padding: 16px 18px; border-radius: 20px; background: var(--soft); display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; color: var(--blue)">{{f.u}}</span><span>{{f.r}}</span></div></sc-if></div></sc-for></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.03em">자사가 뭔가요?</h2><p style="margin: 0; color: var(--sub)">자동사냥입니다. 게임을 켜둔 상태에서 캐릭터가 자동으로 몬스터를 처치하며 재화와 경험치를 모으는 플레이를 말합니다.</p></section>
+</div>
+</div>
+</template>
+
+<!-- 홈 -->
+<template id="t-AHome">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<header style="flex: none; display: flex; align-items: center; justify-content: space-between">
+<sc-if value="{{light}}"><img src="logo-dark.png" alt="물멍위키" style="width: 96px; height: 36px; object-fit: contain; object-position: left center"></sc-if>
+<sc-if value="{{dark}}"><img src="logo-light.png" alt="물멍위키" style="width: 96px; height: 36px; object-fit: contain; object-position: left center"></sc-if>
+<button type="button" aria-label="공략 찾기" onClick="{{toWiki}}" style="width: 44px; height: 44px; margin-right: -10px; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display: block; margin: 0 auto"><circle cx="11" cy="11" r="6.500"></circle><path d="M16 16l4.500 4.500"></path></svg></button>
+</header>
+<section style="flex: none; display: flex; flex-direction: column; gap: 14px">
+<button type="button" onClick="{{toPromo}}" style="flex: none; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; display: flex; flex-direction: column; gap: 16px; cursor: pointer">
+<span style="width: 100%; display: flex; align-items: flex-end; justify-content: space-between">
+<span style="display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px"><span style="color: var(--sub)">{{nextLabel}}</span><span style="font-size: {{nextSize}}; font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; white-space: nowrap">{{next}}</span><span style="font-weight: 500; color: var(--sub)">{{unlock}}</span></span>
+<span style="flex: none; width: 160px; height: 150px; margin-right: -12px; display: flex; align-items: center; justify-content: center; background-image: var(--halo)"><span class="pr" role="img" aria-label="{{next}} 캐릭터" style="width: 150px; height: 150px; background-position: {{sprite}}"></span></span>
+</span></button>
+<div aria-hidden="true" style="height: 10px; border-radius: 5px; background: var(--off)"><div style="width: {{bar}}; height: 10px; border-radius: 5px; background: var(--acc)"></div></div>
+<div style="display: flex; align-items: center; justify-content: space-between; font-weight: 600"><label for="my-stage" style="display: flex; align-items: center; gap: 10px">내 스테이지<input id="my-stage" type="text" inputmode="numeric" maxlength="4" placeholder="입력" value="{{stage}}" onChange="{{typeStage}}" style="width: 78px; height: 44px; box-sizing: border-box; border: 0; border-radius: 15px; padding: 0 8px; background: var(--soft); color: var(--blue); font: inherit; font-size: 18px; font-weight: 700; text-align: center"></label><span style="color: var(--sub)">목표 {{target}}</span></div>
+</section>
+<section aria-label="바로가기" style="flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 14px; font-weight: 600; text-align: center">
+<button type="button" onClick="{{toDiamond}}" style="padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer"><span style="width: 68px; height: 68px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24"><path d="M7 4h10l4.500 6L12 21 2.500 10z" fill="#5B9BFF"></path><path d="M7 4l1.500 6h-6zM17 4l-1.500 6h6z" fill="#BBD6FF"></path><path d="M7 4h10l-1.500 6h-7z" fill="#E4EFFF"></path><path d="M8.500 10h7L12 21z" fill="#8DBAFF"></path></svg></span>다이아</button>
+<button type="button" onClick="{{toCraft}}" style="padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer"><span style="width: 68px; height: 68px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; justify-content: center"><span class="sk" style="width: 44px; height: 44px; border-radius: 10px; background-position: 57.143% 40%"></span></span>제작 순서</button>
+<button type="button" onClick="{{toSpirit}}" style="padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer"><span style="width: 68px; height: 68px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; justify-content: center"><span class="sp" style="width: 58px; height: 58px; background-position: 0% 66.667%"></span></span>정령</button>
+<button type="button" onClick="{{toWiki}}" style="padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer"><span style="width: 68px; height: 68px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24"><path d="M12 6c-2.500-1.800-5.500-2-9-1.500V18c3.500-.5 6.500-.3 9 1.500z" fill="#8DBAFF"></path><path d="M12 6c2.500-1.800 5.500-2 9-1.500V18c-3.500-.5-6.500-.3-9 1.500z" fill="#5B9BFF"></path></svg></span>공략 찾기</button>
+</section>
+<button type="button" onClick="{{toOrb}}" style="flex: none; position: relative; overflow: hidden; height: 108px; padding: 0 24px; border: 0; border-radius: 28px; background: var(--acc); color: #FFFFFF; font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 4px; cursor: pointer"><span style="font-size: 21px; font-weight: 700; letter-spacing: -0.03em">블랙 오브 계산기</span><span style="font-size: 15px">바꾸면 이득인지 바로 비교</span><svg aria-hidden="true" width="132" height="132" viewBox="0 0 132 132" style="position: absolute; right: -14px; top: -2px"><circle cx="66" cy="66" r="52" fill="#10162E"></circle><circle cx="58" cy="57" r="38" fill="#1D2750"></circle><circle cx="52" cy="50" r="22" fill="#34427A"></circle><path d="M34 52a36 36 0 0 1 24-22" fill="none" stroke="#C9D6FF" stroke-width="6" stroke-linecap="round"></path></svg></button>
+<section style="flex: none; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.03em">오늘 할 일</h2><span style="font-weight: 600; color: var(--blue)">{{count}}</span></div>
+<sc-for list="{{tasks}}" as="t"><button type="button" aria-pressed="{{t.done}}" onClick="{{t.toggle}}" style="min-height: 60px; padding: 0; border: 0; background: transparent; color: {{t.ink}}; font: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{t.name}}</span><span style="font-size: 14px; color: var(--sub)">{{t.sub}}</span></span><span style="flex: none; width: 26px; height: 26px; border-radius: 13px; background: {{t.box}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{t.tick}}" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.500 6.500 12 13 4.500"></path></svg></span></button></sc-for>
+</section>
+</div>
+</div>
+</template>
+
+<!-- 전체 메뉴 -->
+<template id="t-AMenu">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: {{ground}}; color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<button type="button" aria-label="메뉴 닫기" tabindex="-1" onClick="{{close}}" class="scrim" style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: var(--scrim); cursor: pointer"></button>
+<section role="dialog" aria-modal="true" aria-label="전체 메뉴" class="drawer" style="position: absolute; top: 10px; bottom: 10px; right: 10px; left: 44px; border-radius: 32px; overflow: hidden; background: var(--glass); -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%); box-shadow: var(--navRim); display: flex; flex-direction: column">
+<header style="flex: none; padding: 18px 14px 10px 22px; display: flex; align-items: center; justify-content: space-between"><span style="display: flex; flex-direction: column; gap: 3px"><sc-if value="{{light}}"><img src="logo-dark.png" alt="물멍위키" style="width: 84px; height: 32px; object-fit: contain; object-position: left center"></sc-if><sc-if value="{{dark}}"><img src="logo-light.png" alt="물멍위키" style="width: 84px; height: 32px; object-fit: contain; object-position: left center"></sc-if><span style="font-size: 14px; color: var(--sub)">슬레이어 키우기 가이드</span></span><button type="button" id="menu-close" aria-label="메뉴 닫기" onClick="{{close}}" style="width: 48px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: var(--tile); color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" style="display: block; margin: 0 auto"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></header>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 6px 12px 16px; display: flex; flex-direction: column; gap: 18px">
+<sc-for list="{{groups}}" as="g"><div style="flex: none; display: flex; flex-direction: column"><h2 style="margin: 0 0 4px 10px; font-size: 14px; font-weight: 600; color: var(--sub)">{{g.name}}</h2><sc-for list="{{g.items}}" as="m"><button type="button" onClick="{{m.open}}" style="min-height: 60px; padding: 6px 10px; border: 0; border-radius: 20px; background: transparent; color: var(--ink); font: inherit; text-align: left; display: flex; align-items: center; gap: 14px; cursor: pointer"><span style="flex: none; width: 44px; height: 44px; border-radius: 15px; background: var(--tile); color: var(--blue); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.d}}"></path></svg></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em">{{m.name}}</span><span style="font-size: 14px; line-height: 1.35; color: var(--sub)">{{m.note}}</span></span></button></sc-for></div></sc-for>
+</div>
+<footer style="flex: none; padding: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 -1px 0 var(--hair)">
+<button type="button" role="switch" aria-checked="{{dark}}" onClick="{{flip}}" style="min-height: 64px; padding: 0 16px 0 18px; border: 0; border-radius: 22px; background: var(--tile); color: var(--ink); font: inherit; text-align: left; display: flex; align-items: center; gap: 14px; cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"></path></svg><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 600; line-height: 1.35">블랙 테마</span><span style="font-size: 14px; line-height: 1.35; color: var(--sub)">{{themeNote}}</span></span><span style="flex: none; width: 52px; height: 32px; box-sizing: border-box; padding: 3px; border-radius: 16px; background: {{track}}; display: flex; justify-content: {{side}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></span></button>
+<button type="button" onClick="{{toHome}}" style="min-height: 68px; padding: 0 18px 0 10px; border: 0; border-radius: 22px; background: var(--tile); color: var(--ink); font: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer"><span class="pr" aria-hidden="true" style="flex: none; width: 52px; height: 52px; background-position: {{sprite}}"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; line-height: 1.35; color: var(--sub)">다음 승급</span><span style="font-weight: 600; line-height: 1.35">{{next}}</span></span><span style="flex: none; display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 14px; line-height: 1.35; color: var(--sub)">내 스테이지</span><span style="font-size: 20px; font-weight: 700; line-height: 1.25; color: var(--blue)">{{mine}}</span></span></button>
+</footer>
+</section>
+</div>
+</template>
+
+<!-- 글래스 메뉴 -->
+<template id="t-ANav">
+<nav class="app" data-t="{{theme}}" aria-label="주 메뉴" style="position: relative; width: 100%; height: 68px; border-radius: 34px; font-family: 'IBM Plex Sans KR', sans-serif; font-size: 12px; line-height: 1.4; font-weight: 600; background: var(--navBg); -webkit-backdrop-filter: blur(11px) saturate(190%); backdrop-filter: blur(11px) saturate(190%); box-shadow: var(--navRim)">
+<div aria-hidden="true" style="position: absolute; top: 5px; left: {{left}}; width: 20%; box-sizing: border-box; padding: 0 5px; transition: {{slide}}"><div style="height: 58px; border-radius: 29px; background: var(--navPill)"></div></div>
+<div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+<sc-for list="{{items}}" as="t"><sc-if value="{{t.button}}"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height: 68px; padding: 0; border: 0; background: transparent; color: {{t.ink}}; font: inherit; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="{{t.fill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.d}}"></path></svg>{{t.name}}</button></sc-if><sc-if value="{{t.link}}"><a href="{{t.href}}" style="height: 68px; color: {{t.ink}}; font: inherit; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="{{t.fill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.d}}"></path></svg>{{t.name}}</a></sc-if></sc-for>
+</div>
+</nav>
+</template>
+
+<!-- 블랙 오브 계산기 -->
+<template id="t-AOrb">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<div style="flex: none; min-height: 44px; display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">블랙 오브 계산기</h1><button type="button" onClick="{{clear}}" style="flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--soft); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer">지우기</button></div>
+<section aria-live="polite" style="flex: none; padding: 22px 24px; border-radius: 28px; background: var(--acc); color: #FFFFFF; display: flex; align-items: flex-end; justify-content: space-between"><span style="display: flex; flex-direction: column"><span>{{topLabel}}</span><span style="font-size: 24px; font-weight: 700; letter-spacing: -0.03em">{{topName}}</span></span><span style="font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -0.04em">{{topValue}}</span></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 8px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-weight: 600; color: var(--sub)"><span>변경 전</span><span>변경 후</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><sc-for list="{{slots}}" as="s"><button type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="min-height: 52px; padding: 0 16px; border: 0; border-radius: 18px; background: {{s.bg}}; box-shadow: {{s.ring}}; color: {{s.ink}}; font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span>{{s.el}}</span><span>{{s.pct}}</span></button></sc-for></div>
+</section>
+<section aria-label="옵션 바꾸기" style="flex: none; padding: 16px; border-radius: 24px; background: var(--soft); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="flex: 1; font-weight: 600">{{editName}}</span><button type="button" aria-label="1% 줄이기" onClick="{{less}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--off); color: var(--ink); font: inherit; font-size: 20px; cursor: pointer">−</button><input id="orb-pct" type="text" inputmode="numeric" maxlength="3" aria-label="옵션 수치 퍼센트" value="{{editPct}}" onChange="{{typePct}}" style="width: 58px; height: 44px; box-sizing: border-box; border: 0; border-radius: 15px; padding: 0; background: var(--off); color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; text-align: center"><button type="button" aria-label="1% 늘리기" onClick="{{more}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--off); color: var(--ink); font: inherit; font-size: 20px; cursor: pointer">+</button></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{kinds}}" as="k"><button type="button" aria-pressed="{{k.on}}" onClick="{{k.pick}}" style="min-height: 44px; padding: 0; border: 0; border-radius: 14px; background: {{k.bg}}; color: {{k.ink}}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{k.name}}</button></sc-for></div>
+</section>
+<section style="flex: none; display: flex; flex-direction: column">
+<h2 style="margin: 0 0 6px; font-size: 21px; font-weight: 700; letter-spacing: -0.03em">속성별 변화</h2>
+<sc-for list="{{result}}" as="r"><div style="min-height: 56px; display: flex; align-items: center; gap: 14px"><span style="flex: none; width: 52px; padding: 4px 0; border-radius: 14px; background: {{r.bg}}; color: {{r.ink}}; font-size: 14px; font-weight: 600; text-align: center">{{r.name}}</span><span style="flex: 1; color: var(--sub)">{{r.range}}</span><span style="font-size: 22px; font-weight: 700; color: {{r.tone}}">{{r.diff}}</span></div></sc-for>
+</section>
+</div>
+</div>
+</template>
+
+<!-- 승급 -->
+<template id="t-APromo">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<div style="flex: none; display: flex; align-items: baseline; justify-content: space-between"><h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">승급</h1><span style="font-weight: 600; color: var(--sub)">25단계</span></div>
+<button type="button" id="promo-hero" onClick="{{hero.open}}" style="display: block; flex: none; padding: 22px 22px 20px; border: 0; border-radius: 26px; background: linear-gradient(160deg, #14224A, #0A0F1E); color: #FFFFFF; font: inherit; line-height: 1.35; text-align: left; cursor: pointer"><span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="flex: none"><span style="display: block; font-size: 15px; color: #A9BADF">{{heroTitle}}</span><span style="display: block; font-size: {{heroSize}}; font-weight: 700; line-height: 1.25; letter-spacing: -0.05em; white-space: nowrap">{{hero.name}}</span><span style="display: block; font-size: 15px; color: #A9BADF">{{hero.note}}</span></span><span aria-hidden="true" class="pr" style="flex: 0 1 124px; min-width: 0; aspect-ratio: 1; margin: -8px -10px -8px 0; background-position: {{hero.at}}; filter: drop-shadow(0 0 1px rgba(255,255,255,.6)) drop-shadow(0 0 16px rgba(90,150,255,.55))"></span></span><span aria-hidden="true" style="display: block; height: 6px; margin-top: 18px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden"><span style="display: block; width: {{bar}}; height: 6px; border-radius: 3px; background: #5B8CFF"></span></span><span style="display: flex; justify-content: space-between; gap: 12px; margin-top: 14px"><span><span style="display: block; font-size: 14px; color: #A9BADF">내 스테이지</span><span style="display: block; font-size: 17px; font-weight: 700">{{mine}}</span></span><span style="text-align: right"><span style="display: block; font-size: 14px; color: #A9BADF">목표 스테이지</span><span style="display: block; font-size: 17px; font-weight: 700">{{hero.stage}}</span></span></span></button>
+<section aria-label="승급 단계" style="flex: none; margin-top: -10px; display: flex; flex-direction: column"><sc-for list="{{tiers}}" as="t"><button type="button" id="{{t.id}}" onClick="{{t.open}}" style="min-height: 78px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; display: flex; align-items: center; gap: 14px; cursor: pointer"><span aria-hidden="true" class="pr" style="flex: none; width: 60px; height: 60px; margin-left: -4px; background-position: {{t.at}}; filter: var(--wpf)"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.02em">{{t.name}}</span><span style="display: {{t.subShow}}; font-size: 14px; color: var(--sub)">{{t.sub}}</span></span><span style="display: {{t.nextShow}}; font-size: 14px; font-weight: 600; color: var(--blue)">다음</span><span style="font-size: 19px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{t.stage}}</span></button></sc-for></section>
+<sc-if value="{{opened}}"><div style="position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end">
+<button type="button" aria-label="정보 닫기" tabindex="-1" onClick="{{close}}" class="scrim" style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: var(--scrim); cursor: pointer"></button>
+<section role="dialog" aria-modal="true" aria-label="{{w.name}} 정보" class="sheet" style="position: relative; max-height: calc(100% - 40px); box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 20px 24px 28px; border-radius: 32px 32px 0 0; background: var(--sheet); display: flex; flex-direction: column; gap: 18px">
+<header style="flex: none; display: flex; align-items: center; gap: 14px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.04em">{{w.name}}</h2><span style="font-size: 15px; color: var(--sub)">{{w.no}}</span></span><button type="button" id="sheet-close" aria-label="정보 닫기" onClick="{{close}}" style="flex: none; align-self: flex-start; width: 44px; height: 44px; margin: -4px -12px 0 0; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" style="display: block; margin: 0 auto"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></header>
+<div style="flex: none; height: 212px; border-radius: 20px; background: linear-gradient(160deg, #14224A, #0A0F1E); display: flex; align-items: center; justify-content: center"><span class="pr" role="img" aria-label="{{w.name}} 캐릭터" style="width: 192px; height: 192px; background-position: {{w.at}}; filter: drop-shadow(0 0 1px rgba(255,255,255,.6)) drop-shadow(0 0 20px rgba(90,150,255,.5))"></span></div>
+<dl style="flex: none; margin: 0; display: flex; flex-direction: column"><sc-for list="{{rows}}" as="e"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: {{e.line}}"><dt style="white-space: nowrap; color: var(--sub)">{{e.name}}</dt><dd style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; text-align: right">{{e.value}}</dd></div></sc-for></dl>
+</section></div></sc-if>
+</div>
+</div>
+</template>
+
+<!-- 스킬 세팅 -->
+<template id="t-ASetting">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<sc-if value="{{isList}}"><div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 22px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">스킬 세팅</h1><button type="button" onClick="{{toWrite}}" style="height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--acc); color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">올리기</button></div>
+<div style="flex: none; padding: 4px; border-radius: 18px; background: var(--soft); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))"><sc-for list="{{tabs}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; padding: 0; border: 0; border-radius: 14px; background: {{t.bg}}; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer">{{t.name}}</button></sc-for></div>
+<sc-if value="{{isAll}}"><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="display: grid; grid-template-columns: {{dropCols}}; gap: 8px"><button type="button" aria-haspopup="dialog" aria-label="{{dropA.label}}" onClick="{{dropA.open}}" style="display: {{dropA.show}}; min-height: 56px; padding: 6px 12px 6px 16px; border: 0; border-radius: 18px; background: var(--soft); color: var(--ink); font: inherit; font-weight: 700; line-height: 1.25; letter-spacing: -0.03em; text-align: left; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer"><span style="min-width: 0; overflow-wrap: anywhere">{{dropA.name}}</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg></button><button type="button" aria-haspopup="dialog" aria-label="{{dropB.label}}" onClick="{{dropB.open}}" style="display: {{dropB.show}}; min-height: 56px; padding: 6px 12px 6px 16px; border: 0; border-radius: 18px; background: var(--soft); color: var(--ink); font: inherit; font-weight: 700; line-height: 1.25; letter-spacing: -0.03em; text-align: left; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer"><span style="min-width: 0; overflow-wrap: anywhere">{{dropB.name}}</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+<div style="display: flex; align-items: center; justify-content: space-between; margin: -4px 0 -14px"><span style="font-size: 15px; color: var(--sub)">세팅 {{shownCount}}개</span><button type="button" onClick="{{flipSort}}" aria-label="정렬 바꾸기, 지금 {{sortName}}" style="height: 44px; padding: 0 0 0 12px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{sortName}} ⇅</button></div></div>
+<p style="display: {{noticeShow}}; flex: none; margin: -8px 0; font-size: 14px; color: var(--sub)">지금은 내가 올린 세팅만 보여요. 다른 유저 세팅은 준비 중이에요.</p>
+<sc-if value="{{hasTop}}"><button type="button" onClick="{{top.open}}" style="display: block; flex: none; padding: 20px; border: 0; border-radius: 26px; background: linear-gradient(160deg, #14224A, #0A0F1E); color: #FFFFFF; font: inherit; line-height: 1.35; text-align: left; cursor: pointer"><span style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px"><span style="min-width: 0"><span style="display: block; font-size: 15px; color: #A9BADF">별점 1위</span><span style="display: block; font-size: 24px; font-weight: 700; line-height: 1.3; letter-spacing: -0.04em">{{top.title}}</span><span style="display: block; font-size: 15px; color: #A9BADF">{{top.by}}</span></span><span style="flex: none; text-align: right"><span style="display: flex; align-items: center; gap: 5px; font-size: 24px; font-weight: 700"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#FFC53D"><path d="M12 2.600l2.900 5.900 6.500.950-4.700 4.600 1.100 6.450L12 17.450 6.200 20.500l1.100-6.450-4.700-4.600 6.500-.950z"></path></svg>{{top.avg}}</span><span style="display: block; font-size: 14px; color: #A9BADF">{{top.votes}}</span></span></span><span style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 16px"><sc-for list="{{top.skills}}" as="s"><span class="sk" role="img" aria-label="{{s.name}}" style="aspect-ratio: 1; border-radius: 13px; background-position: {{s.at}}"></span></sc-for></span></button></sc-if>
+<section aria-label="세팅 목록" style="flex: none; margin-top: -10px; display: flex; flex-direction: column"><sc-for list="{{rows}}" as="r"><button type="button" onClick="{{r.open}}" style="padding: 16px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer"><span style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px"><span style="min-width: 0"><span style="display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.02em">{{r.title}}</span><span style="display: block; font-size: 14px; color: var(--sub)">{{r.tier}}, {{r.by}}</span></span><span style="flex: none; text-align: right"><span style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 17px; font-weight: 700"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="{{r.star}}"><path d="M12 2.600l2.900 5.900 6.500.950-4.700 4.600 1.100 6.450L12 17.450 6.200 20.500l1.100-6.450-4.700-4.600 6.500-.950z"></path></svg>{{r.avg}}</span><span style="display: block; font-size: 14px; color: var(--sub)">{{r.votes}}</span></span></span><span style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin-top: 10px"><sc-for list="{{r.skills}}" as="s"><span class="sk" aria-hidden="true" style="aspect-ratio: 1; border-radius: 8px; background-position: {{s.at}}"></span></sc-for></span></button></sc-for></section>
+<sc-if value="{{none}}"><p style="margin: 0; padding: 22px 20px; border-radius: 22px; background: var(--soft); color: var(--sub)">{{noneText}}</p></sc-if></sc-if><sc-if value="{{isMine}}"><section aria-label="내 세팅" style="flex: none; margin-top: -10px; display: flex; flex-direction: column"><sc-for list="{{places}}" as="p"><button type="button" onClick="{{p.open}}" style="min-height: 72px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer"><span style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="min-width: 0"><span style="display: block; font-size: 14px; color: var(--sub)">{{p.place}}</span><span style="display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: {{p.ink}}">{{p.title}}</span></span><span style="flex: none; font-size: 15px; font-weight: 600; color: var(--blue)">{{p.act}}</span></span><span style="display: {{p.show}}; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin-top: 10px"><sc-for list="{{p.skills}}" as="s"><span class="sk" aria-hidden="true" style="aspect-ratio: 1; border-radius: 8px; background-position: {{s.at}}"></span></sc-for></span></button></sc-for></section></sc-if>
+</div></sc-if>
+<sc-if value="{{isDetail}}"><div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 22px">
+<button type="button" aria-label="뒤로" id="view-back" onClick="{{inner}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="flex: none; display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.04em">{{d.title}}</h1><span style="display: block; font-size: 15px; color: var(--sub)">{{d.tier}}, {{d.by}}</span></span><span style="flex: none; text-align: right"><span style="display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 24px; font-weight: 700"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="{{d.star}}"><path d="M12 2.600l2.900 5.900 6.500.950-4.700 4.600 1.100 6.450L12 17.450 6.200 20.500l1.100-6.450-4.700-4.600 6.500-.950z"></path></svg>{{d.avg}}</span><span style="display: block; font-size: 14px; color: var(--sub)">{{d.votes}}</span></span></div>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">스킬</h2><div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 8px"><sc-for list="{{d.skills}}" as="s"><div style="display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.25; letter-spacing: -0.04em"><span class="sk" aria-hidden="true" style="width: 100%; max-width: 60px; aspect-ratio: 1; border-radius: 15px; background-position: {{s.at}}"></span>{{s.name}}<span style="font-weight: 500; color: {{s.ink}}">{{s.mode}}</span></div></sc-for></div></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">스킬 스톤</h2><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><sc-for list="{{d.stones}}" as="t"><div role="img" aria-label="{{t.label}}" style="padding: 12px 4px; border-radius: 18px; background: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 6px"><span aria-hidden="true" style="position: relative; display: block; width: 44px; height: 44px"><svg width="44" height="44" viewBox="0 0 34 34" stroke-width="2.200" stroke-linejoin="round" style="display: block"><path d="{{t.d}}" fill="{{t.fill}}" stroke="{{t.line}}"></path></svg><span style="position: absolute; inset: 0 0 {{t.lift}} 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; line-height: 1; color: {{t.on}}">{{t.grade}}</span></span></div></sc-for></div></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">정령</h2><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><sc-for list="{{d.spirits}}" as="s"><div style="height: 112px; padding: 0; border-radius: 20px; background: var(--soft); font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="sp" aria-hidden="true" style="display: {{s.full}}; width: 76px; height: 76px; background-position: {{s.at}}"></span>{{s.name}}</div></sc-for></div></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">사역마</h2><span style="font-size: 17px; font-weight: 700; color: var(--blue)">{{d.famName}}</span></div><div style="display: {{d.famNone}}; padding: 16px 18px; border-radius: 18px; background: var(--soft); color: var(--sub)">{{d.famNote}}</div><div style="display: {{d.famShow}}; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><sc-for list="{{d.fam}}" as="f"><div style="padding: 14px 4px; border-radius: 18px; background: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 22px; font-weight: 700; line-height: 1.3">{{f.pick}}</span><span style="font-size: 14px; color: var(--sub)">{{f.name}}</span></div></sc-for></div></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">비스트</h2><div style="display: {{d.beastNone}}; padding: 16px 18px; border-radius: 18px; background: var(--soft); color: var(--sub)">{{d.beastNote}}</div><div style="display: {{d.beastShow}}; padding: 10px 16px 10px 10px; border: 0; border-radius: 18px; background: var(--soft); color: var(--ink); font: inherit; line-height: 1.35; text-align: left; align-items: center; gap: 12px"><span class="bs" aria-hidden="true" style="display: {{d.beastArt}}; flex: none; width: 60px; background-position: {{d.beastAt}}"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 700; color: {{d.beastInk}}">{{d.beastName}}</span><span style="display: block; font-size: 14px; color: var(--sub)">{{d.beastWhy}}</span></span></div></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">한마디</h2><p style="margin: 0">{{d.memo}}</p></section>
+<div style="flex: none; display: flex; flex-direction: column; gap: 10px"><button type="button" aria-disabled="{{taken}}" onClick="{{take}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: {{takeBg}}; color: {{takeInk}}; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{takeText}}</button></div>
+<sc-if value="{{others}}"><section style="flex: none; padding: 18px 12px 14px; border-radius: 26px; background: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">{{rateText}}</h2><div style="display: flex"><sc-for list="{{stars}}" as="s"><button type="button" aria-label="{{s.n}}점" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="width: 52px; height: 52px; padding: 0; border: 0; background: transparent; cursor: pointer"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="{{s.fill}}" style="display: block; margin: 0 auto"><path d="M12 2.600l2.900 5.900 6.500.950-4.700 4.600 1.100 6.450L12 17.450 6.200 20.500l1.100-6.450-4.700-4.600 6.500-.950z"></path></svg></button></sc-for></div></section>
+</sc-if>
+<sc-if value="{{d.me}}"><div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><button type="button" onClick="{{edit}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: var(--soft); color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">수정하기</button><button type="button" onClick="{{remove}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: var(--soft); color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">{{removeText}}</button></div></sc-if>
+</div></sc-if>
+<sc-if value="{{isWrite}}"><div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 22px">
+<button type="button" aria-label="뒤로" id="view-back" onClick="{{inner}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="flex: none; display: flex; align-items: baseline; justify-content: space-between"><h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">{{w.head}}</h1><span style="font-weight: 600; color: var(--blue)">스킬 {{count}}/10</span></div>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">카테고리</h2><div style="display: grid; grid-template-columns: {{w.dropCols}}; gap: 8px"><button type="button" aria-haspopup="dialog" aria-label="{{w.dropA.label}}" onClick="{{w.dropA.open}}" style="display: {{w.dropA.show}}; min-height: 56px; padding: 6px 12px 6px 16px; border: 0; border-radius: 18px; background: var(--soft); color: var(--ink); font: inherit; font-weight: 700; line-height: 1.25; letter-spacing: -0.03em; text-align: left; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer"><span style="min-width: 0; overflow-wrap: anywhere">{{w.dropA.name}}</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg></button><button type="button" aria-haspopup="dialog" aria-label="{{w.dropB.label}}" onClick="{{w.dropB.open}}" style="display: {{w.dropB.show}}; min-height: 56px; padding: 6px 12px 6px 16px; border: 0; border-radius: 18px; background: var(--soft); color: var(--ink); font: inherit; font-weight: 700; line-height: 1.25; letter-spacing: -0.03em; text-align: left; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer"><span style="min-width: 0; overflow-wrap: anywhere">{{w.dropB.name}}</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg></button></div></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">스킬</h2><div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px"><sc-for list="{{w.slots}}" as="s"><button type="button" aria-label="{{s.label}}" onClick="{{s.pick}}" style="aspect-ratio: 1; padding: 0; border: 0; border-radius: 16px; background: var(--soft); color: var(--sub); font: inherit; font-size: 22px; overflow: hidden; cursor: pointer"><span class="sk" aria-hidden="true" style="display: {{s.full}}; width: 100%; height: 100%; background-position: {{s.at}}"></span><span aria-hidden="true" style="display: {{s.empty}}">+</span></button></sc-for></div></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">스킬 스톤</h2><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><sc-for list="{{w.stones}}" as="t"><button type="button" aria-haspopup="dialog" aria-label="{{t.pickLabel}}" onClick="{{t.open}}" style="padding: 12px 4px; border-radius: 18px; background: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; color: var(--ink); font: inherit; cursor: pointer"><span aria-hidden="true" style="position: relative; display: block; width: 44px; height: 44px"><svg width="44" height="44" viewBox="0 0 34 34" stroke-width="2.200" stroke-linejoin="round" style="display: block"><path d="{{t.d}}" fill="{{t.fill}}" stroke="{{t.line}}"></path></svg><span style="position: absolute; inset: 0 0 {{t.lift}} 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; line-height: 1; color: {{t.on}}">{{t.grade}}</span></span></button></sc-for></div></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">정령</h2><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><sc-for list="{{w.spirits}}" as="s"><button type="button" aria-label="{{s.label}}" onClick="{{s.pick}}" style="height: 112px; padding: 0; border-radius: 20px; background: var(--soft); font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; color: {{s.ink}}; font: inherit; font-weight: 600; cursor: pointer"><span class="sp" aria-hidden="true" style="display: {{s.full}}; width: 76px; height: 76px; background-position: {{s.at}}"></span>{{s.name}}</button></sc-for></div></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">사역마</h2><span style="font-size: 17px; font-weight: 700; color: var(--blue)">{{w.famName}}</span></div><div style="display: {{w.famNone}}; padding: 16px 18px; border-radius: 18px; background: var(--soft); color: var(--sub)">{{w.famNote}}</div><div style="display: {{w.famShow}}; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{w.fam}}" as="g"><button type="button" aria-haspopup="dialog" aria-label="{{g.label}}" onClick="{{g.open}}" style="min-height: 64px; padding: 8px 10px 8px 14px; border: 0; border-radius: 18px; background: var(--soft); color: var(--ink); font: inherit; line-height: 1.3; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 4px; cursor: pointer"><span style="min-width: 0"><span style="display: block; font-size: 14px; color: var(--sub)">{{g.name}}</span><span style="display: block; font-size: 17px; font-weight: 700; color: {{g.ink}}">{{g.value}}</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg></button></sc-for></div></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">비스트</h2><div style="display: {{w.beastNone}}; padding: 16px 18px; border-radius: 18px; background: var(--soft); color: var(--sub)">{{w.beastNote}}</div><button type="button" aria-haspopup="dialog" onClick="{{w.openBeast}}" style="display: {{w.beastShow}}; padding: 10px 16px 10px 10px; border: 0; border-radius: 18px; background: var(--soft); color: var(--ink); font: inherit; line-height: 1.35; text-align: left; align-items: center; gap: 12px; min-height: 64px; padding-left: {{w.beastPad}}; cursor: pointer"><span class="bs" aria-hidden="true" style="display: {{w.beastArt}}; flex: none; width: 60px; background-position: {{w.beastAt}}"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 700; color: {{w.beastInk}}">{{w.beastName}}</span><span style="display: block; font-size: 14px; color: var(--sub)">{{w.beastWhy}}</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg></button></section>
+<section style="flex: none; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em">소개</h2><input id="set-title" type="text" maxlength="20" aria-label="세팅 이름" placeholder="세팅 이름" value="{{w.title}}" onChange="{{typeTitle}}" style="width: 100%; height: 52px; box-sizing: border-box; border: 0; border-radius: 18px; padding: 0 18px; background: var(--soft); color: var(--ink); font: inherit"><input id="set-memo" type="text" maxlength="60" aria-label="한마디" placeholder="언제 쓰면 좋은지 한마디 (선택)" value="{{w.memo}}" onChange="{{typeMemo}}" style="width: 100%; height: 52px; box-sizing: border-box; border: 0; border-radius: 18px; padding: 0 18px; background: var(--soft); color: var(--ink); font: inherit"></section>
+<div style="flex: none; display: {{meShow}}; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 8px 0 18px; border-radius: 18px; background: var(--soft)"><span style="font-weight: 700">{{meName}}</span><button type="button" onClick="{{meGo}}" style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer">{{meText}}</button></div>
+<div style="flex: none; display: flex; flex-direction: column; gap: 10px"><p role="status" style="margin: 0; min-height: 22px; font-size: 15px; text-align: center; color: var(--sub)">{{w.need}}</p><button type="button" aria-disabled="{{w.blocked}}" onClick="{{submit}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: {{w.goBg}}; color: {{w.goInk}}; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">모음에 올리기</button></div>
+</div></sc-if>
+<sc-if value="{{sheet}}"><div style="position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end">
+<button type="button" aria-label="닫기" tabindex="-1" onClick="{{close}}" class="scrim" style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: var(--scrim); cursor: pointer"></button>
+<section role="dialog" aria-modal="true" aria-label="{{sheetTitle}}" class="sheet" style="position: relative; max-height: 76%; box-sizing: border-box; padding: 18px 24px 0; border-radius: 32px 32px 0 0; background: var(--sheet); display: flex; flex-direction: column; gap: 12px"><header style="flex: none; display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.03em">{{sheetTitle}}</h2><button type="button" id="sheet-close" aria-label="닫기" onClick="{{close}}" style="width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" style="display: block; margin: 0 auto"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></header>
+<sc-if value="{{hasCur}}"><div style="flex: none; display: grid; grid-template-columns: repeat({{curCols}}, minmax(0, 1fr)); gap: 10px"><sc-for list="{{curActs}}" as="a"><button type="button" onClick="{{a.pick}}" style="height: 48px; padding: 0; border: 0; border-radius: 16px; background: var(--off); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer">{{a.name}}</button></sc-for></div></sc-if>
+<div style="overflow-y: auto; scrollbar-width: none; padding-bottom: 28px">
+<sc-if value="{{askSwap}}"><div style="display: flex; flex-direction: column; gap: 16px"><p style="margin: 0; color: var(--sub)">{{swapPlace}} 자리에 저장해 둔 세팅이 있어요. 바꾸면 지금 세팅은 내 세팅에서 사라져요.</p><dl style="margin: 0; padding: 4px 18px; border-radius: 20px; background: var(--cell)"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 13px 0"><dt style="flex: none; color: var(--sub)">지금</dt><dd style="margin: 0; font-weight: 700; text-align: right">{{swapOld}}</dd></div><div style="display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-top: 1px solid var(--hair)"><dt style="flex: none; color: var(--sub)">새 세팅</dt><dd style="margin: 0; font-weight: 700; color: var(--blue); text-align: right">{{swapNew}}</dd></div></dl><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><button type="button" onClick="{{close}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: var(--off); color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">아니요</button><button type="button" onClick="{{swapYes}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: var(--acc); color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">예, 바꿀게요</button></div></div></sc-if>
+<sc-if value="{{pickLogin}}"><div style="display: flex; flex-direction: column; gap: 14px"><p style="margin: 0; color: var(--sub)">{{loginNote}}</p>
+<div style="padding: 4px; border-radius: 18px; background: var(--cell); display: {{waysShow}}; grid-template-columns: repeat(2, minmax(0, 1fr))"><sc-for list="{{ways}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; padding: 0; border: 0; border-radius: 14px; background: {{t.bg}}; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer">{{t.name}}</button></sc-for></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">닉네임<input id="login-nick" type="text" maxlength="10" autocomplete="off" placeholder="게임 닉네임" value="{{nick}}" onChange="{{typeNick}}" style="width: 100%; height: 54px; box-sizing: border-box; border: 0; border-radius: 18px; padding: 0 18px; background: var(--cell); color: var(--ink); font: inherit; font-size: 17px"></label>
+<label style="display: {{pinShow}}; flex-direction: column; gap: 6px; font-weight: 600">숫자 4자리<input id="login-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" value="{{pin}}" onChange="{{typePin}}" style="width: 100%; height: 54px; box-sizing: border-box; border: 0; border-radius: 18px; padding: 0 18px; background: var(--cell); color: var(--ink); font: inherit; font-size: 17px; letter-spacing: 0.3em"></label>
+<p style="display: {{pinNote}}; margin: 0; font-size: 14px; color: var(--sub)">다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 여러 번 틀리면 잠시 잠겨요.</p>
+<button type="button" aria-disabled="{{loginOff}}" onClick="{{login}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: {{loginBg}}; color: {{loginInk}}; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{loginText}}</button></div></sc-if>
+<sc-if value="{{pickTier}}"><div style="display: flex; flex-direction: column"><sc-for list="{{tierList}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 58px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--hair); background: transparent; color: {{t.ink}}; font: inherit; font-size: 17px; font-weight: 600; text-align: left; display: flex; align-items: center; gap: 12px; cursor: pointer"><span class="pr" aria-hidden="true" style="flex: none; display: {{t.art}}; visibility: {{t.vis}}; width: 46px; height: 46px; background-position: {{t.at}}; filter: var(--wpf)"></span><span style="flex: 1">{{t.name}}</span><span style="font-size: 15px; font-weight: 500; color: var(--sub)">{{t.note}}</span></button></sc-for></div></sc-if>
+<sc-if value="{{pickStone}}"><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><sc-for list="{{stoneList}}" as="t"><button type="button" aria-pressed="{{t.now}}" aria-label="{{t.value}}" onClick="{{t.pick}}" style="padding: 12px 0; border: 0; border-radius: 18px; background: var(--cell); box-shadow: {{t.ring}}; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; line-height: 1.3; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer"><span aria-hidden="true" style="position: relative; display: block; width: 44px; height: 44px"><svg width="44" height="44" viewBox="0 0 34 34" stroke-width="2.200" stroke-linejoin="round" style="display: block"><path d="{{t.d}}" fill="{{t.fill}}" stroke="{{t.line}}"></path></svg><span style="position: absolute; inset: 0 0 {{t.lift}} 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; line-height: 1; color: {{t.on}}">{{t.grade}}</span></span></button></sc-for></div></sc-if>
+<sc-if value="{{pickBeast}}"><div style="display: flex; flex-direction: column"><sc-for list="{{beastList}}" as="b"><button type="button" aria-pressed="{{b.on}}" onClick="{{b.pick}}" style="min-height: 72px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--hair); background: transparent; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; display: flex; align-items: center; gap: 12px; cursor: pointer"><span class="bs" aria-hidden="true" style="flex: none; width: 60px; background-position: {{b.at}}"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 700; color: {{b.ink}}">{{b.name}}</span><span style="display: block; font-size: 14px; color: var(--sub)">{{b.why}}</span></span></button></sc-for></div></sc-if>
+<sc-if value="{{pickSkill}}"><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px"><sc-for list="{{skillList}}" as="s"><button type="button" onClick="{{s.pick}}" style="padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; line-height: 1.25; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer"><span class="sk" aria-hidden="true" style="flex: none; width: 62px; height: 62px; border-radius: 17px; background-position: {{s.at}}"></span>{{s.name}}</button></sc-for></div></sc-if>
+<sc-if value="{{pickSpirit}}"><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{spiritList}}" as="s"><button type="button" onClick="{{s.pick}}" style="padding: 4px 0 10px; border: 0; border-radius: 18px; background: var(--cell); color: var(--ink); font: inherit; font-weight: 600; line-height: 1.3; display: flex; flex-direction: column; align-items: center; cursor: pointer"><span class="sp" aria-hidden="true" style="width: 80px; height: 80px; background-position: {{s.at}}"></span>{{s.name}}</button></sc-for></div></sc-if>
+</div></section></div></sc-if>
+</div>
+</template>
+
+<!-- 스킬 -->
+<template id="t-ASkill">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<div style="flex: none; min-height: 44px; display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">스킬</h1><button type="button" onClick="{{toSet}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--acc); color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">스킬 세팅</button></div>
+<div style="flex: none; display: flex; flex-direction: column; gap: 14px">
+<input id="skill-q" type="search" aria-label="스킬 이름 검색" placeholder="스킬 이름 검색" value="{{q}}" onChange="{{type}}" style="width: 100%; height: 52px; box-sizing: border-box; border: 0; border-radius: 18px; padding: 0 18px; background: var(--soft); color: var(--ink); font: inherit">
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px"><sc-for list="{{els}}" as="e"><button type="button" aria-pressed="{{e.on}}" onClick="{{e.pick}}" style="min-height: 44px; padding: 0; border: 0; border-radius: 22px; background: {{e.bg}}; color: {{e.ink}}; font: inherit; font-weight: 600; cursor: pointer">{{e.name}}</button></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))"><sc-for list="{{grs}}" as="g"><button type="button" aria-pressed="{{g.on}}" onClick="{{g.pick}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: {{g.ink}}; font: inherit; font-weight: {{g.weight}}; cursor: pointer">{{g.name}}</button></sc-for></div>
+</div>
+<section aria-label="스킬 목록" style="flex: none; display: flex; flex-direction: column">
+<div style="padding-bottom: 6px; color: var(--sub)">{{count}}개</div>
+<sc-for list="{{list}}" as="s"><div style="min-height: 72px; display: flex; align-items: center; gap: 14px"><span class="sk" aria-hidden="true" style="flex: none; width: 54px; height: 54px; border-radius: 16px; background-position: {{s.at}}"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 600">{{s.name}}</span><span style="font-size: 14px; color: var(--sub)">{{s.info}}</span></span><span style="padding: 4px 12px; border-radius: 14px; background: {{s.bg}}; color: {{s.ink}}; font-size: 14px; font-weight: 600">{{s.el}}</span></div></sc-for>
+<sc-if value="{{none}}"><div style="padding: 20px 0; color: var(--sub)">맞는 스킬이 없어요. 속성이나 등급을 전체로 바꿔 보세요.</div></sc-if>
+</section>
+</div>
+</div>
+</template>
+
+<!-- 소울 웨폰 -->
+<template id="t-ASoul">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="flex: none; display: flex; align-items: baseline; justify-content: space-between"><h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">소울 웨폰</h1><span style="font-weight: 600; color: var(--sub)">{{count}}개</span></div>
+<button type="button" onClick="{{hero.open}}" style="display: {{heroShow}}; flex: none; padding: 22px 22px 20px; border: 0; border-radius: 26px; background: linear-gradient(160deg, #14224A, #0A0F1E); color: #FFFFFF; font: inherit; line-height: 1.35; text-align: left; cursor: pointer"><span style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="min-width: 0"><span style="display: block; font-size: 15px; color: #A9BADF">{{heroTitle}}</span><span style="display: block; font-size: 34px; font-weight: 700; line-height: 1.25; letter-spacing: -0.04em">{{hero.name}}</span><span style="display: block; font-size: 15px; color: #A9BADF">{{hero.place}}, {{hero.stage}} 스테이지</span></span><span aria-hidden="true" class="wp" style="flex: none; width: 104px; height: 104px; background-position: {{hero.at}}; filter: drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 0 16px rgba(90,150,255,.55))"></span></span><span style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.14)"><span><span style="display: block; font-size: 14px; color: #A9BADF">{{hero.dotName}} 소울</span><span style="display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.02em">{{hero.cost}}</span></span><span><span style="display: block; font-size: 14px; color: #A9BADF">필요한 무기</span><span style="display: block; font-size: 17px; font-weight: 700">{{hero.need}}</span></span></span></button>
+<div style="flex: none; display: flex; flex-direction: column; gap: 12px"><label style="flex: none; height: 50px; border-radius: 18px; padding: 0 16px; background: var(--soft); display: flex; align-items: center; gap: 10px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2.200" stroke-linecap="round" style="flex: none"><path d="M11 4a7 7 0 1 0 .01 0M16.200 16.200L20.500 20.500"></path></svg><input id="soul-q" type="search" aria-label="소울 웨폰 검색" placeholder="이름이나 초성으로 검색" value="{{q}}" onChange="{{type}}" style="flex: 1; min-width: 0; height: 50px; border: 0; padding: 0; background: transparent; color: var(--ink); font: inherit"></label>
+<div style="padding: 4px; border-radius: 18px; background: var(--soft); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))"><sc-for list="{{segs}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; padding: 0; border: 0; border-radius: 14px; background: {{t.bg}}; color: var(--ink); font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer"><span aria-hidden="true" style="width: {{t.w}}; height: 7px; margin-right: {{t.gap}}; border-radius: 4px; background: {{t.dot}}"></span>{{t.name}}</button></sc-for></div></div>
+<section aria-label="소울 웨폰 목록" style="flex: none; margin-top: -10px; display: flex; flex-direction: column"><sc-for list="{{cards}}" as="w"><button type="button" id="{{w.id}}" onClick="{{w.open}}" style="padding: 11px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; display: flex; align-items: center; gap: 16px; cursor: pointer"><span aria-hidden="true" class="wp" style="flex: none; width: 50px; height: 50px; background-position: {{w.at}}"></span><span style="flex: 1; min-width: 0"><span style="display: flex; align-items: center; gap: 7px; font-size: 17px; font-weight: 700">{{w.name}}<span role="img" aria-label="{{w.dotName}}" style="width: 7px; height: 7px; border-radius: 4px; background: {{w.dot}}"></span></span><span style="display: block; font-size: 14px; color: var(--sub)">{{w.place}}</span></span><span style="font-size: 19px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{w.stage}}</span></button></sc-for></section>
+<sc-if value="{{none}}"><div style="color: var(--sub)">맞는 소울 웨폰이 없어요</div></sc-if>
+<sc-if value="{{opened}}"><div style="position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end">
+<button type="button" aria-label="정보 닫기" tabindex="-1" onClick="{{close}}" class="scrim" style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: var(--scrim); cursor: pointer"></button>
+<section role="dialog" aria-modal="true" aria-label="{{w.name}} 정보" class="sheet" style="position: relative; max-height: calc(100% - 40px); box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 20px 24px 28px; border-radius: 32px 32px 0 0; background: var(--sheet); display: flex; flex-direction: column; gap: 22px">
+<header style="flex: none; display: flex; align-items: center; gap: 14px"><sc-if value="{{art}}"><span class="wp" role="img" aria-label="{{w.name}} 그림" style="flex: none; width: 64px; height: 64px; background-position: {{artAt}}"></span></sc-if><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.04em">{{w.name}}</h2><span style="font-size: 15px; color: var(--sub)">{{w.no}}</span></span><button type="button" id="sheet-close" aria-label="정보 닫기" onClick="{{close}}" style="flex: none; align-self: flex-start; width: 44px; height: 44px; margin: -4px -12px 0 0; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" style="display: block; margin: 0 auto"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></header>
+<sc-if value="{{known}}"><div style="flex: none; display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{hasBoard}}"><div role="img" aria-label="{{boardText}}" style="align-self: center; box-sizing: border-box; width: min(100%, 340px); padding: 14px; border-radius: 20px; background: linear-gradient(160deg, #101A33, #0A0F1E)"><div style="position: relative; aspect-ratio: 1">
+<sc-for list="{{pieces}}" as="g"><svg aria-hidden="true" viewBox="{{box}}" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="{{g.body}}" fill="#4E86FF" stroke="#4E86FF" stroke-width="0.24" stroke-linejoin="round"></path><path d="{{g.body}}" fill="#16244A" stroke="#16244A" stroke-width="0.2" stroke-linejoin="round"></path><path d="{{g.links}}" fill="none" stroke="#79D7FF" stroke-width="0.16" stroke-linecap="round" opacity="0.16"></path><path d="{{g.links}}" fill="none" stroke="#9BE4FF" stroke-width="0.045" stroke-linecap="round"></path></svg></sc-for>
+<svg aria-hidden="true" viewBox="{{box}}" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="{{blocked}}" fill="none" stroke="#3D4B6E" stroke-width="0.08" stroke-linecap="round"></path><path d="{{f0}}" fill="#D6E7FF"></path><path d="{{f1}}" fill="#7DB0FF"></path><path d="{{f2}}" fill="#2F66EA"></path><path d="{{f3}}" fill="#1C43B5"></path><path d="{{f4}}" fill="#3B77F6"></path><path d="{{f5}}" fill="#94BEFF"></path></svg>
+</div></div></sc-if>
+<dl style="margin: 0; display: flex; flex-direction: column"><sc-for list="{{rows}}" as="e"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: {{e.line}}"><dt style="white-space: nowrap; color: var(--sub)">{{e.name}}</dt><dd style="margin: 0; font-size: {{e.size}}; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{e.value}}</dd></div></sc-for></dl>
+<sc-if value="{{noBoard}}"><p style="margin: 0; font-size: 14px; color: var(--sub)">추천 소울젬 판은 아직 정리하는 중이에요</p></sc-if>
+</div></sc-if>
+<sc-if value="{{unknown}}"><p style="margin: 0; padding: 22px 20px; border-radius: 22px; background: var(--cell); color: var(--sub)">{{w.name}} 정보는 아직 정리하는 중이에요.</p></sc-if>
+</section></div></sc-if>
+</div>
+</div>
+</template>
+
+<!-- 정령 -->
+<template id="t-ASpirit">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em">정령</h1><div style="width: 168px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 18px; background: var(--off)"><sc-for list="{{tabs}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 44px; border: 0; border-radius: 14px; background: {{t.bg}}; color: {{t.ink}}; font: inherit; font-weight: 600; cursor: pointer">{{t.name}}</button></sc-for></div></div>
+<sc-for list="{{groups}}" as="g"><section style="flex: none; padding: 16px 10px 14px; border-radius: 26px; background: {{g.bg}}"><h2 style="margin: 0 10px; font-size: 17px; font-weight: 700; color: {{g.ink}}">{{g.name}} 속성</h2><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))"><sc-for list="{{g.items}}" as="s"><div style="display: flex; flex-direction: column; align-items: center"><span class="sp" aria-hidden="true" style="width: 88px; height: 88px; background-position: {{s.at}}"></span><span style="font-weight: 600">{{s.name}}</span><span style="font-size: 14px; color: {{g.ink}}">{{s.skill}}</span></div></sc-for></div></section></sc-for>
+</div>
+</div>
+</template>
+
+<!-- 공략 찾기 -->
+<template id="t-AWiki">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 24px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em">공략 찾기</h1>
+<div style="flex: none; display: flex; flex-direction: column; gap: 12px">
+<input id="wiki-q" type="search" aria-label="공략 검색" placeholder="사역마, 4자사, 치명타" value="{{q}}" onChange="{{type}}" style="width: 100%; height: 52px; box-sizing: border-box; border: 0; border-radius: 16px; padding: 0 18px; background: var(--soft); color: var(--ink); font: inherit">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{cats}}" as="c">
+<button type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="min-height: 44px; padding: 0; border: 0; border-radius: 22px; background: {{c.bg}}; color: {{c.ink}}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{c.name}}</button>
+</sc-for>
+</div>
+</div>
+<div style="flex: none; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em">{{head}}</h2>
+<section style="padding: 4px 0; border-radius: 24px; background: var(--soft); display: flex; flex-direction: column">
+<sc-for list="{{hits}}" as="h">
+<div style="margin-left: 20px; border-bottom: 1px solid {{h.rule}}">
+<button type="button" aria-expanded="{{h.open}}" onClick="{{h.pick}}" style="width: 100%; min-height: 56px; padding: 8px 20px 8px 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer"><span>{{h.t}}</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; transform: {{h.turn}}"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{h.open}}"><div style="padding: 0 20px 16px 0; color: var(--sub)">{{h.d}}</div></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{none}}"><div style="padding: 16px 20px; color: var(--sub)">다른 낱말로 찾아보세요.</div></sc-if>
+</section>
+</div>
+</div>
+</div>
+</template>
+
+<script>
+{
+/* 처음 여는 사람에게 보일 빈 상태 */
+const START = {
+  AHome: { done: [], day: '' },
+  AOrb: { v: Array.from({ length: 8 }, () => ['없음', 0]), at: 0 },
+  ADiamond: { now: 0, view: 0, pack: false },
+  ACraft: { tab: 0, at: [0, 0], own: [0, 0] },
+  ACareer: { now: 0, view: 0 },
+  ASetting: { w: { set: Array(10).fill(null), stone: [0, 0, 0], sp: [null, null, null], title: '', memo: '' } }
+};
+/* 화면별 내용과 동작 */
+const SCREENS = {};
+
+/* 1. 화면 그리기: <template> 안의 {{값}}, sc-for, sc-if, dc-import를 실제 화면으로 바꾼다 */
+class Logic {
+  constructor(props) { this.props = props || {}; }
+  setState(next) { this.state = { ...this.state, ...next }; draw(); save(); }
+}
+const live = {};
+const look = (scope, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), scope);
+function fill(text, scope) {
+  const one = text.match(/^\{\{\s*([\w.]+)\s*\}\}$/);
+  if (one) return one[1] === 'true' ? true : one[1] === 'false' ? false : look(scope, one[1]);
+  return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, p) => look(scope, p));
+}
+function render(name, props) {
+  if (!live[name]) {
+    const c = new SCREENS[name](props);
+    c.state = { ...c.state, ...START[name], ...(saved.c || {})[name] };
+    live[name] = c;
+  }
+  live[name].props = props;
+  return kids(document.getElementById('t-' + name).content, live[name].renderVals());
+}
+const kids = (el, scope) => [...el.childNodes].flatMap((n) => build(n, scope));
+function build(n, scope) {
+  if (n.nodeType === 3) return [document.createTextNode(fill(n.data, scope) ?? '')];
+  if (n.nodeType !== 1) return [];
+  const tag = n.localName;
+  if (tag === 'sc-for') return (fill(n.getAttribute('list'), scope) || []).flatMap((x) => kids(n, { ...scope, [n.getAttribute('as')]: x }));
+  if (tag === 'sc-if') return fill(n.getAttribute('value'), scope) ? kids(n, scope) : [];
+  if (tag === 'dc-import') return [];
+  const el = document.createElementNS(n.namespaceURI, tag);
+  for (const a of n.attributes) {
+    const v = fill(a.value, scope);
+    if (a.name.startsWith('on')) el[a.name === 'onchange' ? 'oninput' : a.name] = v;
+    else el.setAttribute(a.name, v);
+  }
+  el.append(...kids(n, scope));
+  return [el];
+}
+/* 바뀐 곳만 고쳐서 입력 중인 글자와 스크롤을 지킨다 */
+function patch(old, now) {
+  const a = [...old.childNodes];
+  now.forEach((n, i) => {
+    const o = a[i];
+    if (!o) old.append(n);
+    else if (o.nodeName !== n.nodeName) o.replaceWith(n);
+    else if (o.nodeType === 3) { if (o.data !== n.data) o.data = n.data; }
+    else {
+      for (const x of [...o.attributes]) if (!n.hasAttribute(x.name)) o.removeAttribute(x.name);
+      for (const x of n.attributes) if (o.getAttribute(x.name) !== x.value) o.setAttribute(x.name, x.value);
+      o.onclick = n.onclick; o.oninput = n.oninput;
+      if (o.localName === 'input' && o.value !== n.getAttribute('value')) o.value = n.getAttribute('value');
+      patch(o, [...n.childNodes]);
+    }
+  });
+  a.slice(now.length).forEach((o) => o.remove());
+}
+
+/* 2. 저장: 이 기기의 브라우저에만 남는다 */
+const KEY = 'mulmung-app-v1';
+let saved = {}, theme = null, stage = '';
+function pack() {
+  const c = { ...saved.c };
+  for (const k in live) { const { q, i, pick, from, page, seen, sheet, nick, pin, fresh, del, tier, cat, sub, tab, held, ...rest } = live[k].state || {}; c[k] = rest; }
+  return { theme, stage, c };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch (e) { /* 저장을 막은 브라우저에서는 그대로 쓴다 */ } }
+
+/* 3. 화면 이동 */
+const PAGES = [['home', 'AHome'], ['promotion', 'APromo'], ['skills', 'ASkill'], ['orb', 'AOrb'], ['menu', 'AMenu'], ['diamond', 'ADiamond'], ['craft', 'ACraft'], ['spirits', 'ASpirit'], ['tips', 'AWiki'], ['loadout', 'ASetting'], ['soul', 'ASoul'], ['familiar', 'AFamiliar'], ['path', 'ACareer'], ['adventure', 'AAdventure'], ['faq', 'AFaq']];
+const $ = (id) => document.getElementById(id);
+let trail = [0], menu = false, opener = null;
+const fromHash = () => { const i = PAGES.findIndex(([h]) => '#' + h === location.hash); return i < 0 || i === 4 ? 0 : i; };
+const top = () => trail[trail.length - 1];
+function go(i) {
+  if (i === 4) return openMenu();
+  if (i === -2) return closeMenu();
+  const had = menu;
+  if (menu) closeMenu(false);
+  if (i === -1) {
+    if (trail.length > 1) { trail.pop(); draw(); history.back(); return; }
+    i = 0;
+  }
+  if (PAGES[i][0] === 'loadout' && live.ASetting && i !== top()) live.ASetting.state = { ...live.ASetting.state, page: 'list', sheet: null };
+  if (i !== top()) { trail.push(i); draw(); $('s' + i).querySelector('.scroll').scrollTop = 0; location.hash = PAGES[i][0]; }
+  else { draw(); if (!had) $('s' + i).querySelector('.scroll').scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+addEventListener('hashchange', () => {
+  const i = fromHash();
+  if (i === top()) return;
+  /* 메뉴나 정보창이 떠 있을 때 기기의 뒤로 가기는 창만 닫는다 */
+  if (menu || $('sheet-close')) { if (menu) closeMenu(); else $('sheet-close').click(); location.hash = PAGES[top()][0]; return; }
+  const inner = $('s' + top()).querySelector('#view-back');
+  if (inner) { inner.click(); location.hash = PAGES[top()][0]; return; }
+  if (trail.length > 1 && trail[trail.length - 2] === i) trail.pop(); else trail.push(i);
+  draw();
+});
+function openMenu() {
+  opener = document.activeElement; menu = true; draw();
+  $('pages').inert = $('nav').inert = true;
+  $('menu-close').focus({ preventScroll: true });
+}
+function closeMenu(back = true) {
+  menu = false; $('menu').hidden = true;
+  $('pages').inert = $('nav').inert = false;
+  if (back && opener) opener.focus({ preventScroll: true });
+}
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (menu) closeMenu(); else { const b = $('sheet-close') || $('s' + top()).querySelector('#view-back'); if (b) b.click(); } });
+
+/* 4. 테마: 직접 고르기 전에는 기기 설정을 따른다 */
+const night = matchMedia('(prefers-color-scheme: dark)');
+const tone = () => theme || document.documentElement.dataset.theme || (night.matches ? 'dark' : 'light');
+night.addEventListener('change', () => draw());
+new MutationObserver(() => draw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+function draw() {
+  const now = top(), t = tone();
+  const props = { theme: t, showNav: false, live: true, stage, onGo: go,
+    onStage: (v) => { stage = v; draw(); save(); },
+    onTheme: () => { theme = tone() === 'dark' ? 'light' : 'dark'; draw(); save(); },
+    themeNote: theme ? '직접 고른 화면이에요' : '기기 설정을 따라요' };
+  document.body.dataset.tone = t;
+  PAGES.forEach(([, name], i) => {
+    if (i === 4) return;
+    $('s' + i).hidden = i !== now;
+    if (i === now) patch($('s' + i), render(name, props));
+  });
+  patch($('nav'), render('ANav', { theme: t, active: now < 5 ? now : now === 9 ? 2 : 4, onPick: go }));
+  $('menu').hidden = !menu;
+  if (menu) patch($('menu'), render('AMenu', props));
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
+
+/* 화면별 내용과 동작: 공략 글과 숫자는 여기서 고친다 */
+Object.assign(SCREENS, {
+  /* 모험 */
+  AAdventure: class extends Logic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const K = { 골드: 'earth', 경험치: 'wind', '강화 큐브': 'water' };
+    const make = (name, list) => ({ name, items: list.map(([n, note, tags]) => ({ name: n, note, tags: tags.map((t) => ({ name: t, bg: 'var(--' + K[t] + ')', ink: 'var(--' + K[t] + 'Ink)' })) })) });
+    return { theme, showNav, back: () => go(-1), toFaq: () => go(14),
+      groups: [make('추천 스크롤', [['폐쇄된 대광산', '골드 12배 구간에', ['골드', '경험치']], ['시공의 균열', '하루 3회', ['강화 큐브']], ['수련 동굴', '하루 5회', ['경험치']], ['순환의 숲', '추후 추가 예정', []], ['잠자는 화염의 은신처', '추후 추가 예정', []]]), make('이벤트', [['용의 협곡', '골드 12배 구간에', ['골드']]])] };
+  }
+  },
+  /* 전체 진로 */
+  ACareer: class extends Logic {
+  constructor(props) { super(props); this.state = { now: 2, view: 2 }; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const { now, view } = this.state;
+    const data = [['무기 소환', '소환 6레벨'], ['악세 소환', '소환 4레벨'], ['유물 1차', '전체 평균 레벨 30', '스테이지 60 클리어 후'], ['클래스 뽑기', '17클래스 이상 획득', 'Lv.250, 스테이지 120 클리어 후'], ['정령 뽑기'], ['오르 제작'], ['유물 2차'], ['오브 제작'], ['유물 3차'], ['사역마 6성'], ['유물 4차'], ['사역마 7성'], ['클래스 뽑기 20클'], ['클래스 뽑기 테라'], ['비스트 뽑기']];
+    const cur = view === now, v = data[view], done = now > 14;
+    return { theme, showNav, back: () => go(-1), count: Math.min(now, 15) + ' / 15', name: v[0], goal: v[1] ? '목표 ' + v[1] : '목표는 업데이트 예정', when: v[2] || (view + 1) + '번째 단계',
+      btn: cur ? 'var(--acc)' : 'var(--off)', btnInk: cur ? '#FFFFFF' : 'var(--ink)', actText: cur ? '이 단계 완료' : '지금 이 단계예요',
+      act: () => cur ? this.setState({ now: now + 1, view: Math.min(14, now + 1) }) : this.setState({ now: view }),
+      steps: data.map(([name, goal], i) => { const past = i < now, on = i === view;
+        return { name, goal: goal || '업데이트 예정', on, n: past ? '✓' : i + 1, dot: past || (i === now) ? 'var(--acc)' : 'var(--off)', num: past || (i === now) ? '#FFFFFF' : 'var(--ink)', line: i === 14 ? 'transparent' : past ? 'var(--acc)' : 'var(--off)', ink: past && !on ? 'var(--sub)' : 'var(--ink)', weight: on ? 700 : 500, pick: () => this.setState({ view: i }) }; }) };
+  }
+  },
+  /* 제작 순서 */
+  ACraft: class extends Logic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 0, at: [1, 0], own: [3, 1] };
+  }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const { tab, at, own } = this.state;
+    const kinds = ['무기', '악세'];
+    const lists = [
+      [['신속', 4, 4], ['블리자드', 2, 4], ['오르', 1, 5], ['레이브', 1, 1], ['마수 사냥', 1, 4], ['불기둥', 3, 4]],
+      [['격류', 4, 4], ['괴력난신', 3, 4], ['오브', 1, 5], ['만트라', 1, 1], ['뇌신', 2, 4], ['워리어번', 1, 4]]
+    ];
+    const list = lists[tab], i = at[tab], end = i > 5, cur = list[Math.min(i, 5)];
+    const n = end ? cur[2] : own[tab], ready = !end && n >= cur[2], live = end || ready;
+    const put = (v) => this.setState({ own: own.map((x, k) => k === tab ? v : x) });
+    const jump = (k) => this.setState({ at: at.map((x, j) => j === tab ? k : x), own: own.map((x, j) => j === tab ? 0 : x) });
+    return {
+      theme, showNav, back: () => go(-1),
+      tabs: kinds.map((k, j) => ({ name: '신화 ' + k, on: j === tab, bg: j === tab ? 'var(--seg)' : 'transparent', ink: j === tab ? 'var(--ink)' : 'var(--sub)', pick: () => this.setState({ tab: j }) })),
+      next: end ? '모두 완성' : cur[0],
+      need: end ? '6종을 다 만들었어요' : '신화 ' + cur[1] + '등급 ' + kinds[tab] + ' ' + cur[2] + '개 필요',
+      have: n, goal: cur[2],
+      less: () => { if (!end) put(Math.max(0, n - 1)); },
+      more: () => { if (!end) put(Math.min(cur[2], n + 1)); },
+      makeText: end ? '처음부터 다시' : ready ? '만들었어요' : (cur[2] - n) + '개 더 모으기',
+      btn: live ? 'var(--acc)' : 'var(--off)', btnInk: live ? '#FFFFFF' : 'var(--sub)',
+      make: () => { if (end) jump(0); else if (ready) jump(i + 1); },
+      rows: list.map(([name, g, c], k) => {
+        const past = k < i, on = k === i;
+        return { name, on, n: past ? '✓' : k + 1, cost: g + '등급 ' + c + '개', weight: on ? 700 : 500, ink: past ? 'var(--sub)' : 'var(--ink)',
+          dot: past ? 'var(--acc)' : 'var(--off)', num: past ? '#FFFFFF' : 'var(--ink)', rule: k === 5 ? 'transparent' : 'var(--line)', pick: () => jump(k) };
+      })
+    };
+  }
+  },
+  /* 다이아 순서 */
+  ADiamond: class extends Logic {
+  constructor(props) {
+    super(props);
+    this.state = { now: 3, view: 3, pack: true };
+  }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const { now, view, pack } = this.state;
+    const data = [
+      ['무기·악세 소환', pack ? '레벨 5 · 4' : '신화 1등급', pack ? '무기는 소환 레벨 5, 악세는 4까지' : '무기와 악세 모두 신화 1등급까지'],
+      ['클래스 소환', '17단계 이상', '소환 레벨 5까지만 뽑고 가장 높은 것을 사용'],
+      ['유물 1차', '평균 30', '유물 12개 평균 레벨 30까지'],
+      ['정령', '4정령', '신화 진화 후 스킬 풀강화, 토드는 스킬만'],
+      ['유물 2차', '평균 50', '유물 12개 평균 레벨 50까지'],
+      ['오르와 오브', '5개씩', '신화 1등급 무기 5개, 악세 5개'],
+      ['사역마', '7성 6마리', '데몬메탈 승급 후, 7성 6마리까지']
+    ];
+    const cur = view === now;
+    return {
+      theme, showNav, back: () => go(-1),
+      count: Math.min(now, 7) + ' / 7',
+      name: data[view][0], body: data[view][2],
+      isSpirit: view === 3, isFirst: view === 0,
+      pack, track: pack ? 'var(--acc)' : '#AEB6C4', side: pack ? 'flex-end' : 'flex-start',
+      togglePack: () => this.setState({ pack: !pack }),
+      btn: cur ? 'var(--acc)' : 'var(--off)', btnInk: cur ? '#FFFFFF' : 'var(--ink)',
+      actText: cur ? '이 단계 완료' : '지금 이 단계예요',
+      act: () => cur ? this.setState({ now: now + 1, view: Math.min(6, now + 1) }) : this.setState({ now: view }),
+      steps: data.map(([name, goal], i) => {
+        const past = i < now, on = i === view;
+        return { name, goal, on, n: past ? '✓' : i + 1, weight: on ? 700 : 500, ink: past && !on ? 'var(--sub)' : 'var(--ink)',
+          dot: past ? 'var(--acc)' : 'var(--off)', num: past ? '#FFFFFF' : 'var(--ink)', rule: i === 6 ? 'transparent' : 'var(--line)',
+          pick: () => this.setState({ view: i }) };
+      })
+    };
+  }
+  },
+  /* 사역마와 비스트 */
+  AFamiliar: class extends Logic {
+  constructor(props) { super(props); this.state = { m: 0 }; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const f = this.state.f || [0, 0, 0], F = [['속성', [['히', '불 속성 데미지 증가'], ['아', '물 속성 데미지 증가'], ['제', '바람 속성 데미지 증가'], ['티', '땅 속성 데미지 증가']]], ['전투', [['쿠', '정해진 횟수만큼 공격'], ['포', '전투 시작 2초 뒤 공격'], ['샤', '범위 안 임의의 곳을 공격'], ['페', '일정 시간 1초마다 공격']]], ['무기', [['나', '범위 1 이내 공격'], ['무스', '범위 10 이내 공격'], ['리온', '범위 4 이내 공격'], ['르', '범위 7 이내 공격']]]];
+    const m = this.state.m;
+    const B = [['그림자 늑대', ['야생'], '스킬을 쓰면 공격력 증가', '전투 중 액티브 공격 스킬 18회 사용 시, 10초간 공격력 증가 +35%', '각성 4, 친밀도 Lv.40', [['전투 공격력 / 체력', '17.47%'], ['탑승 중 공격력 증가', '13.5%']]],
+      ['장군 멧돼지', ['야생'], '뒤로 밀리면 공격력 증가', '전투 중 6번 뒤로 밀릴 시, 30초간 공격력 증가 +22.5%', '각성 1, 친밀도 Lv.20', [['전투 공격력 / 체력', '12.25%'], ['탑승 중 공격력 증가', '7.31%']]],
+      ['균열 룬 골렘', ['마법'], '시공의 균열에서 데미지와 스턴', '[시공의 균열]에서 5초간 스킬을 사용하지 않을 시, 균열의 마수 체력 880%의 데미지. 추가 스턴 100%', '각성 1, 친밀도 Lv.20', [['전투 공격력 / 체력', '12.25%'], ['탑승 중 획득하는 친밀도 증가', '7.31%']]],
+      ['빛의 드라코', ['비행', '마법'], '보스에게 가하는 데미지 증가', '가속의 검, 땅의 의지, 굽이치는 칼날, 타오르는 검 스킬의 최대 스택 달성 시, 60초간 보스에게 가하는 데미지 +32.5% 증가', '각성 1, 친밀도 Lv.20', [['전투 공격력 / 체력', '24.51%'], ['탑승 중 이동 속도 증가', '2.92%'], ['탑승 중 획득하는 친밀도 증가', '7.31%']]],
+      ['황금 박쥐', ['비행'], '많이 처치하면 이동 속도 증가', '전투 중 100마리 처치 시, 30초간 이동 속도 +30% 증가', '각성 0, 친밀도 Lv.10', [['전투 공격력 / 체력', '10.52%'], ['탑승 중 이동 속도 증가', '2.2%']]]], n = this.state.b || 0;
+    return { theme, showNav, back: () => go(-1), toPromo: () => go(1), fam: m === 0, beast: m === 1,
+      tier: ['데몬메탈', '워프로스트'][m], stage: [549, 779][m], sprite: ['25% 50%', '100% 50%'][m],
+      tabs: ['사역마', '비스트'].map((name, i) => ({ name, on: i === m, bg: i === m ? 'var(--seg)' : 'transparent', ink: i === m ? 'var(--ink)' : 'var(--sub)', pick: () => this.setState({ m: i }) })),
+      beasts: B.map(([name], i) => ({ name, on: i === n, at: i * 25 + '% 0', ring: i === n ? 'inset 0 0 0 2px var(--blue)' : 'none', pick: () => this.setState({ b: i }) })),
+      now: { name: B[n][0], at: n * 25 + '% 0', kind: B[n][1].join(', '), skill: B[n][3], base: B[n][4], holds: B[n][5].map(([name, value]) => ({ name, value })) },
+      combo: F.map(([, list], i) => list[f[i]][0]).join(''), comboNote: f.every((x) => !x) ? '등반 추천 조합이에요' : '등반은 히쿠나를 추천해요',
+      groups: F.map(([name, list], i) => ({ name, why: list[f[i]][1], opts: list.map(([o], j) => ({ name: o, on: j === f[i], bg: j === f[i] ? 'var(--seg)' : 'transparent', ink: j === f[i] ? 'var(--ink)' : 'var(--sub)', pick: () => this.setState({ f: f.map((x, k) => k === i ? j : x) }) })) })),
+      tips: [{ t: '등반은 히쿠나', d: '불 속성 스킬을 쓰고 몬스터가 한 마리라 잘 맞습니다.' }, { t: '7성 6마리까지', d: '데몬메탈 승급 후 다이아로 뽑습니다.' }, { t: '융합은 같은 종류끼리', d: '같은 이름끼리 융합하면 확률이 더 높습니다.' }] };
+  }
+  },
+  /* FAQ */
+  AFaq: class extends Logic {
+  constructor(props) { super(props); this.state = { o: 0 }; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const o = this.state.o;
+    const X = [['골드 스크롤', '골드 획득량 300% 상승', '용의 협곡, 폐쇄된 대광산', '주말 핫타임 2배, 골드 이벤트 버프 2배와 겹치면 골드 12배 구간을 만들 수 있어 골드 콘텐츠 직전에 사용하는 것이 가장 좋습니다.'], ['경험치 스크롤', '경험치 획득량 300% 상승', '수련 동굴', '주말 핫타임 2배와 함께 사용하면 수련 동굴에서 경험치 6배 효율을 챙길 수 있습니다.'], ['강화 큐브 스크롤', '강화 큐브 획득량 300% 상승', '시공의 균열', '시공의 균열은 골드/경험치 핫타임 효율과 직접 연결되지 않으므로 핫타임 수령 전에 먼저 처리하는 것이 좋습니다.'], ['장비 스크롤', '장비 획득량 300% 상승', '자사 방치', '골드 12배 구간이 끝난 뒤 장비 스크롤을 사용하고 자동사냥을 이어가면 장비 파밍 효율을 챙길 수 있습니다.'], ['주말 핫타임', '골드/경험치 획득량 200% 상승', '토/일 00:10 이후 우편 수령', '수령 즉시 시간이 흐르기 때문에 시공의 균열을 먼저 처리한 뒤, 수련 동굴과 골드 콘텐츠를 몰아서 진행하는 것이 좋습니다.'], ['이벤트 버프', '선택한 재화 획득량 200% 상승', '원하는 콘텐츠 직전에 선택', '골드 이벤트 버프는 수련 동굴 이후에 선택해야 버프 시간을 용의 협곡과 폐쇄된 대광산에 온전히 사용할 수 있습니다.']];
+    return { theme, showNav, back: () => go(-1), fx: X.map(([t, e, u, r], i) => ({ t, e, u, r, on: i === o, turn: i === o ? 'rotate(180deg)' : 'none', flip: () => this.setState({ o: i === o ? -1 : i }) })) };
+  }
+  },
+  /* 홈 */
+  AHome: class extends Logic {
+  constructor(props) { super(props); this.state = { done: [0, 1], stage: '512' }; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const T = [['스톤'], ['브론즈'], ['아이언'], ['실버', 80, '길드 가입, 스토리 해금'], ['골드', 110, '길드 생성 해금'], ['미스릴', 135, '승급별 츄리닝 해금'], ['오리하르콘', 160], ['아케이나이트', 210], ['아다만타이트', 245], ['에테르', 345, '스킬 마스터리 해금'], ['블랙미스릴', 460, '블랙 오브 해금'], ['데몬메탈', 549, '사역마 해금'], ['드라고노스', 605, '잠재된 힘 각성 해금'], ['라그나블러드', 705, '봉인된 신전 해금'], ['워프로스트', 779, '비스트 해금'], ['다크녹스', 859], ['블루어비스', 955], ['인피넌트', 1025], ['사이클로스', 1119], ['에이션트케나인', 1209], ['기가로크', 1310], ['아이젠하르트', 1409], ['다이아더스트', 1495], ['엘든우드', 1585], ['블리츠골드', 1665]], stage = String(this.props.stage ?? this.state.stage), my = Number(stage) || 0;
+    const found = T.findIndex((t) => t[1] > my), k = found < 0 ? 24 : found, tier = T[k];
+    const d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-');
+    const done = this.state.day && this.state.day !== today ? [] : this.state.done;
+    const data = [['수련 동굴 5회', '경험치 스크롤 켜기'], ['4자사 돌리기', '골드 스크롤, 신속 원콤 나는 곳'], ['시공의 균열 3회', '강화 큐브 스크롤 켜기'], ['18자사 돌리기', '장비 스크롤, 전광석화 원콤 나는 곳'], ['신수 교감 5회', '첫 회 무료, 총 1,000 다이아'], ['길드 지원 상자 받기', '길드 상점 오늘의 상품, 무료']];
+    return { theme, showNav, light: theme === 'light', dark: theme === 'dark',
+      nextLabel: found < 0 ? '마지막 승급' : '다음 승급', next: tier[0], nextSize: tier[0].length > 5 ? '30px' : '38px', unlock: tier[2] || '25단계 중 ' + (k + 1) + '번째', target: tier[1] + ' 스테이지', bar: Math.min(100, Math.round(my / tier[1] * 100)) + '%', sprite: (k % 5) * 25 + '% ' + Math.floor(k / 5) * 25 + '%', stage,
+      typeStage: (e) => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; if (this.props.onStage) this.props.onStage(v); else this.setState({ stage: v }); },
+      toPromo: () => go(1), toOrb: () => go(3), toDiamond: () => go(5), toCraft: () => go(6), toSpirit: () => go(7), toWiki: () => go(8),
+      count: done.length + '/6',
+      tasks: data.map(([name, sub], i) => {
+        const d = done.includes(i);
+        return { name, sub, done: d, ink: d ? 'var(--sub)' : 'var(--ink)', box: d ? 'var(--acc)' : 'var(--off)', tick: d ? '#FFFFFF' : 'transparent', toggle: () => this.setState({ day: today, done: d ? done.filter((x) => x !== i) : [...done, i] }) };
+      }) };
+  }
+  },
+  /* 전체 메뉴 */
+  AMenu: class extends Logic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const dark = theme === 'dark', solo = showNav, T = [['스톤'], ['브론즈'], ['아이언'], ['실버', 80, '길드 가입, 스토리 해금'], ['골드', 110, '길드 생성 해금'], ['미스릴', 135, '승급별 츄리닝 해금'], ['오리하르콘', 160], ['아케이나이트', 210], ['아다만타이트', 245], ['에테르', 345, '스킬 마스터리 해금'], ['블랙미스릴', 460, '블랙 오브 해금'], ['데몬메탈', 549, '사역마 해금'], ['드라고노스', 605, '잠재된 힘 각성 해금'], ['라그나블러드', 705, '봉인된 신전 해금'], ['워프로스트', 779, '비스트 해금'], ['다크녹스', 859], ['블루어비스', 955], ['인피넌트', 1025], ['사이클로스', 1119], ['에이션트케나인', 1209], ['기가로크', 1310], ['아이젠하르트', 1409], ['다이아더스트', 1495], ['엘든우드', 1585], ['블리츠골드', 1665]];
+    const mine = String(this.props.stage ?? '512'), n = T.findIndex((t) => t[1] > (Number(mine) || 0)), k = n < 0 ? 24 : n;
+    const make = (name, list) => ({ name, items: list.map(([n, note, i, d]) => ({ name: n, note, d, open: () => go(i) })) });
+    return { theme, solo, dark, light: !dark, ground: solo ? 'var(--bg)' : 'transparent', close: () => go(-2), toHome: () => go(0),
+      track: dark ? 'var(--acc)' : '#AEB6C4', side: dark ? 'flex-end' : 'flex-start', themeNote: this.props.themeNote ?? (dark ? '어두운 화면으로 보는 중' : '밝은 화면으로 보는 중'),
+      flip: () => this.props.onTheme ? this.props.onTheme() : this.setState({ t: dark ? 'light' : 'dark' }),
+      sprite: (k % 5) * 25 + '% ' + Math.floor(k / 5) * 25 + '%', next: n < 0 ? '모두 도착' : T[k][0], mine: mine || '입력',
+      groups: [
+        make('먼저 볼 것', [['전체 진로', '처음부터 끝까지 15단계', 12, 'M6 21V4h11l-2 4 2 4H6'], ['다이아 순서', '다이아 먼저 쓸 곳 7단계', 5, 'M7 4h10l4 6-9 11L3 10zM3 10h18'], ['제작 순서', '신화 무기와 신화 악세', 6, 'M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500']]),
+        make('도구', [['스킬 세팅', '승급별 세팅과 별점 보기', 9, 'M4 4h7v7H4zM14 4h6v7h-6zM4 14h7v6H4zM14 14h6v6h-6z'], ['블랙 오브 계산기', '바꾸면 이득인지 비교', 3, 'M12 4a8 8 0 1 0 .01 0M8.500 11a4 4 0 0 1 3-2.600']]),
+        make('도감', [['승급', '25단계 적정 스테이지', 1, 'M5 13l7-7 7 7M5 19l7-7 7 7'], ['스킬', '46개 속성, 등급별 보기', 2, 'M20 4l-9 9M20 4h-5M20 4v5M7 13l4 4M4 20l4-4'], ['정령', '12마리와 정령 스킬', 7, 'M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0C7 11 8.500 10 9 8c1 .5 1.800 1.500 2 2.500 1.300-2 1.500-4.500 1-7.500z'], ['소울 웨폰', '91개 그림과 제작 비용', 10, 'M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z'], ['사역마와 비스트', '해금 승급과 등반 조합', 11, 'M12 12c-3 0-5.500 3-5.500 5.500 0 3 3 2 5.500 2s5.500 1 5.500-2C17.500 15 15 12 12 12zM5.500 9v1M10 5v2M14 5v2M18.500 9v1'], ['모험', '콘텐츠별 추천 스크롤', 13, 'M9 4L3 6.500v13L9 17l6 2.500 6-2.500V4l-6 2.500zM9 4v13M15 6.500v13']]),
+        make('도움말', [['공략 찾기', '자사, 강화, 스탯 팁 20개', 8, 'M11 4.500a6.500 6.500 0 1 0 .01 0M16 16l4.500 4.500'], ['FAQ', '골드 12배, 스크롤 쓰는 법', 14, 'M12 3a9 9 0 1 0 .01 0M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17v.01']])] };
+  }
+  },
+  /* 글래스 메뉴 */
+  ANav: class extends Logic {
+  renderVals() {
+    const at = Number(this.props.active ?? 0), pick = this.props.onPick, theme = this.props.theme ?? 'light';
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const data = [['홈', 'AHome', 'M4 11l8-7 8 7v9H4z'], ['승급', 'APromo', 'M5 13l7-7 7 7M5 19l7-7 7 7'], ['스킬', 'ASkill', 'M20 4l-9 9M20 4h-5M20 4v5M7 13l4 4M4 20l4-4'], ['계산기', 'AOrb', 'M12 4a8 8 0 1 0 .01 0M8.5 11a4 4 0 0 1 3-2.6'], ['전체', 'AMenu', 'M4 7h16M4 12h16M4 17h16']];
+    return { theme, left: at * 20 + '%', slide: still ? 'none' : 'left 350ms cubic-bezier(0.34, 1.3, 0.64, 1)',
+      items: data.map(([name, file, d], i) => ({ name, d, href: file + (theme === 'dark' ? 'Dark' : '') + '.dc.html', button: !!pick, link: !pick, on: i === at, ink: i === at ? 'var(--blue)' : 'var(--navOff)', fill: i === at && i === 0 ? 'var(--blue)' : 'none', pick: () => pick && pick(i) })) };
+  }
+  },
+  /* 블랙 오브 계산기 */
+  AOrb: class extends Logic {
+  constructor(props) { super(props); this.state = { v: [['바람', 12], ['불', 15], ['모든', 8], ['모든', 8], ['바람', 10], ['불', 10], ['없음', 0], ['땅', 6]], at: 1 }; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const { v, at } = this.state;
+    const E = { 불: ['var(--fire)', 'var(--fireInk)'], 물: ['var(--water)', 'var(--waterInk)'], 바람: ['var(--wind)', 'var(--windInk)'], 땅: ['var(--earth)', 'var(--earthInk)'], 모든: ['var(--off)', 'var(--ink)'], 없음: ['var(--soft)', 'var(--sub)'] };
+    const sum = (side, el) => v.reduce((a, [e, p], i) => a + (i % 2 === side && (e === el || e === '모든') ? p : 0), 0);
+    const sign = (n) => (n > 0 ? '+' : '') + n + '%';
+    const rows = ['불', '물', '바람', '땅'].map((name) => ({ name, a: sum(0, name), b: sum(1, name) }));
+    const best = rows.reduce((m, r) => (r.b - r.a > m.b - m.a ? r : m)), gain = best.b - best.a;
+    const put = (x) => this.setState({ v: v.map((o, i) => (i === at ? x : o)) });
+    const [ce, cp] = v[at], blank = v.every((o) => o[0] === '없음');
+    return { theme, showNav,
+      topLabel: blank ? '변경 전과 후를 채우면' : gain > 0 ? '가장 많이 오르는 속성' : '바꿔도 오르는 속성이', topName: blank ? '바로 비교해요' : gain > 0 ? best.name : '없어요', topValue: blank ? '' : sign(gain > 0 ? gain : 0),
+      slots: v.map(([el, p], i) => ({ el, pct: el === '없음' ? '선택' : '+' + p + '%', on: i === at, bg: E[el][0], ink: E[el][1], ring: i === at ? 'inset 0 0 0 2px var(--acc)' : 'none', pick: () => this.setState({ at: i }) })),
+      editName: (at % 2 ? '변경 후 ' : '변경 전 ') + (Math.floor(at / 2) + 1) + '번 %', editPct: String(cp), typePct: (e) => { const n = Number(e.target.value.replace(/\D/g, '')); e.target.value = String(n); put([ce === '없음' ? '모든' : ce, n]); }, clear: () => this.setState({ v: v.map(() => ['없음', 0]), at: 0 }),
+      less: () => { if (ce !== '없음') put([ce, Math.max(1, cp - 1)]); }, more: () => { if (ce !== '없음') put([ce, cp + 1]); },
+      kinds: ['없음', '모든', '불', '물', '바람', '땅'].map((name) => ({ name, on: name === ce, bg: name === ce ? 'var(--acc)' : 'var(--off)', ink: name === ce ? '#FFFFFF' : 'var(--ink)', pick: () => put(name === '없음' ? ['없음', 0] : [name, cp || 1]) })),
+      result: rows.map(({ name, a, b }) => ({ name, bg: E[name][0], ink: E[name][1], range: '+' + a + '%에서 +' + b + '%', diff: sign(b - a), tone: b > a ? 'var(--blue)' : b < a ? 'var(--fireInk)' : 'var(--sub)' })) };
+  }
+  },
+  /* 승급 */
+  APromo: class extends Logic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    /* 이름, 목표 스테이지, 새로 열리는 기능 */
+    const data = [['스톤'], ['브론즈'], ['아이언'], ['실버', 80, '길드 가입, 스토리 해금'], ['골드', 110, '길드 생성 해금'], ['미스릴', 135, '승급별 츄리닝 해금'], ['오리하르콘', 160], ['아케이나이트', 210], ['아다만타이트', 245], ['에테르', 345, '스킬 마스터리 해금'], ['블랙미스릴', 460, '블랙 오브 해금'], ['데몬메탈', 549, '사역마 해금'], ['드라고노스', 605, '잠재된 힘 각성 해금'], ['라그나블러드', 705, '봉인된 신전 해금'], ['워프로스트', 779, '비스트 해금'], ['다크녹스', 859], ['블루어비스', 955], ['인피넌트', 1025], ['사이클로스', 1119], ['에이션트케나인', 1209], ['기가로크', 1310], ['아이젠하르트', 1409], ['다이아더스트', 1495], ['엘든우드', 1585], ['블리츠골드', 1665]], my = Number(this.props.stage ?? 512) || 0;
+    const found = data.findIndex((d) => d[1] > my), next = found < 0 ? 24 : found, pick = this.state.pick ?? null;
+    const focus = (id) => setTimeout(() => { const el = document.getElementById(id); if (el) el.focus({ preventScroll: true }); }, 0);
+    const show = (i, from) => { this.setState({ pick: i, from }); focus('sheet-close'); };
+    const tier = ([name, s, unlock], i, from) => ({ name, id: 'promo-' + i, stage: s ? String(s) : '–', sub: unlock || (s ? '' : '업데이트 예정'), subShow: unlock || !s ? 'block' : 'none', note: unlock || '25단계 중 ' + (i + 1) + '번째', nextShow: i === found ? 'inline' : 'none',
+      at: (i % 5) * 25 + '% ' + Math.floor(i / 5) * 25 + '%', no: '25단계 중 ' + (i + 1) + '번째', open: () => show(i, from || 'promo-' + i) });
+    const d = data[pick], facts = !d ? [] : [['목표 스테이지', d[1] ? String(d[1]) : '업데이트 예정']];
+    if (d && my && d[1] > my) facts.push(['남은 스테이지', String(d[1] - my)]);
+    if (d && d[2]) facts.push(['새로 열리는 기능', d[2].replace(/ 해금/g, '')]);
+    const hero = tier(data[next], next, 'promo-hero');
+    return { theme, showNav, hero, heroTitle: found < 0 ? '마지막 승급' : '다음 승급', heroSize: hero.name.length > 6 ? '25px' : hero.name.length > 4 ? '28px' : '34px', mine: my ? String(my) : '홈에서 입력', bar: Math.min(100, Math.round(my / data[next][1] * 100)) + '%',
+      tiers: data.map((r, i) => tier(r, i)), opened: !!d, w: d ? tier(d, pick) : {}, close: () => { const from = this.state.from; this.setState({ pick: null }); focus(from); },
+      rows: facts.map(([name, value], n) => ({ name, value, line: n ? '1px solid var(--hair)' : '0' })) };
+  }
+  },
+  /* 스킬 세팅 */
+  ASetting: class extends Logic {
+  constructor(props) { super(props); this.state = { sort: 0, votes: {}, added: [], w: { set: [['레이브', 1], ['뇌신', 1], ['블리자드', 1], ['불기둥', 1], ['마수 사냥', 1], ['신속', 0], ['격류', 0], null, null, null], stone: [13, 17, 11], sp: ['노아', null, null], title: '', memo: '' } }; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const D = [["레이브","없음","레벨 추후 공개","불멸","57.143% 100%","기타"],["만트라","없음","레벨 추후 공개","불멸","71.429% 100%","기타"],["불기둥","불","Lv.400","신화","14.286% 20%","액티브"],["워리어번","불","레벨 추후 공개","신화","28.571% 20%","패시브"],["격류","물","Lv.200","신화","71.429% 40%","패시브"],["블리자드","물","Lv.350","신화","57.143% 40%","액티브"],["뇌신","바람","Lv.300","신화","85.714% 60%","패시브"],["신속","바람","Lv.450","신화","100% 60%","액티브"],["마수 사냥","땅","Lv.500","신화","14.286% 100%","액티브"],["괴력난신","땅","레벨 추후 공개","신화","42.857% 100%","패시브"],["연옥 화염 베기","불","Lv.120","전설","85.714% 0%","액티브"],["분노","불","Lv.200","전설","100% 0%","패시브"],["진 열풍","불","Lv.300","전설","0% 20%","액티브"],["메디테이션","물","Lv.100","전설","14.286% 40%","기타"],["아이스 타임","물","Lv.160","전설","28.571% 40%","액티브"],["수라 번개 베기","바람","Lv.140","전설","71.429% 60%","액티브"],["적뢰","바람","레벨 추후 공개","전설","0% 80%","액티브"],["기가 스트라이크","땅","Lv.180","전설","0% 100%","액티브"],["기가 임팩트","땅","레벨 추후 공개","전설","28.571% 100%","액티브"],["화염 파동","불","Lv.90","영웅","71.429% 0%","액티브"],["굽이치는 칼날","물","Lv.25","영웅","57.143% 20%","패시브"],["춤추는 파도","물","Lv.80","영웅","0% 40%","패시브"],["바람의 검","바람","Lv.35","영웅","0% 60%","패시브"],["전광석화","바람","Lv.40","영웅","14.286% 60%","액티브"],["강철의 의지","땅","Lv.50","영웅","57.143% 80%","패시브"],["라이프 마나","땅","Lv.140","영웅","100% 80%","패시브"],["타오르는 검","불","Lv.30","레어","28.571% 0%","패시브"],["화염 베기","불","Lv.70","레어","57.143% 0%","액티브"],["흐르는 칼날","물","Lv.15","레어","42.857% 20%","패시브"],["파도베기","물","Lv.45","레어","85.714% 20%","액티브"],["가속의 검","바람","Lv.15","레어","85.714% 40%","패시브"],["천둥 베기","바람","Lv.70","레어","42.857% 60%","액티브"],["땅의 의지","땅","Lv.30","레어","42.857% 80%","패시브"],["열풍","불","Lv.40","고급","42.857% 0%","액티브"],["아이스 샤워","물","Lv.60","고급","100% 20%","액티브"],["뇌격","바람","Lv.50","고급","28.571% 60%","액티브"],["고속이동","바람","Lv.90","고급","57.143% 60%","패시브"],["파워 스트라이크","땅","Lv.60","고급","71.429% 80%","액티브"],["파워 임팩트","땅","Lv.100","고급","85.714% 80%","액티브"],["불꽃 베기","불","Lv.10","일반","0% 0%","액티브"],["불의 검","불","Lv.20","일반","14.286% 0%","패시브"],["아이스 스톤","물","Lv.35","일반","71.429% 20%","액티브"],["마나의 축복","물","Lv.250","일반","42.857% 40%","패시브"],["번개 베기","바람","Lv.25","일반","100% 40%","액티브"],["대지의 축복","땅","Lv.10","일반","14.286% 80%","패시브"],["스톤 스트라이크","땅","Lv.20","일반","28.571% 80%","액티브"]], T = [['스톤'], ['브론즈'], ['아이언'], ['실버', 80, '길드 가입, 스토리 해금'], ['골드', 110, '길드 생성 해금'], ['미스릴', 135, '승급별 츄리닝 해금'], ['오리하르콘', 160], ['아케이나이트', 210], ['아다만타이트', 245], ['에테르', 345, '스킬 마스터리 해금'], ['블랙미스릴', 460, '블랙 오브 해금'], ['데몬메탈', 549, '사역마 해금'], ['드라고노스', 605, '잠재된 힘 각성 해금'], ['라그나블러드', 705, '봉인된 신전 해금'], ['워프로스트', 779, '비스트 해금'], ['다크녹스', 859], ['블루어비스', 955], ['인피넌트', 1025], ['사이클로스', 1119], ['에이션트케나인', 1209], ['기가로크', 1310], ['아이젠하르트', 1409], ['다이아더스트', 1495], ['엘든우드', 1585], ['블리츠골드', 1665]], S = ['살라', '뭄', '보', '토드', '루가', '아크', '제피', '카트', '헤르', '노아', '로어', '라돈'];
+    /* 카테고리와 그 안에서 더 고르는 것. 여기만 고치면 모음, 올리기, 내 세팅에 모두 반영된다 */
+    const CATS = [['승급', T.map((d) => d[0])], ['등반', []], ['자동사냥', []], ['순환의 숲', []], ['시공의 균열', ['파멸의 인도자', '탐욕의 지배자', '혼돈의 기원자']], ['잠자는 화염의 은신처', ['용의 힘', '용의 불꽃']]];
+    /* 시안에만 쓰는 예시. [이름, 올린 사람, [카테고리, 세부], 별점 평균, 평가 수, 스킬, 수동 스킬, 스톤, 정령, 한마디] */
+    const base = ['레이브', '뇌신', '블리자드', '불기둥', '마수 사냥', '신속', '격류', '괴력난신', '만트라', '워리어번', '적뢰', '진 열풍', '아이스 타임', '분노', '메디테이션', '전광석화', '기가 임팩트'];
+    const mix = (s) => s.split(' ').map((n) => base[n]);
+    const demo = [['예시 세팅 A', '슬레이어 1', [0, 10], 4.8, 37, mix('0 1 2 3 4 5 6 7 8 9'), 2, [1, 0, 1], ['노아', '살라', '제피', '토드']], ['예시 세팅 B', '슬레이어 2', [0, 10], 4.5, 52, mix('1 2 3 5 6 10 11 12 13 14'), 1, [1, 1, 0], ['노아', '살라', '제피', '루가']], ['예시 세팅 C', '슬레이어 3', [0, 10], 5, 2, mix('2 3 4 6 7 11 12 14 15 16'), 0, [0, 1, 1], ['라돈', '살라', '제피', '토드']], ['예시 세팅 D', '슬레이어 4', [0, 10], 3.9, 18, mix('0 3 5 6 9 10 13 14 15 16'), 3, [0, 0, 1], ['노아', '뭄', '카트', '토드']], ['예시 세팅 E', '슬레이어 5', [0, 14], 4.7, 24, mix('0 1 4 5 7 8 9 10 11 13'), 1, [1, 1, 1], ['노아', '살라', '헤르', '아크']], ['예시 세팅 F', '슬레이어 6', [0, 9], 4.4, 31, mix('1 3 6 9 11 12 13 14 15 16'), 0, [1, 0, 0], ['로어', '살라', '제피', '토드']], ['예시 세팅 G', '슬레이어 7', [1, 0], 4.6, 21, mix('0 2 4 5 6 8 9 11 12 16'), 0, [0, 1, 1], ['노아', '살라', '제피']], ['예시 세팅 H', '슬레이어 8', [2, 0], 4.9, 64, mix('0 1 2 3 5 6 8 9 10 14'), 1, [1, 1, 0], ['노아', '살라', '제피']], ['예시 세팅 I', '슬레이어 9', [2, 0], 4.2, 15, mix('1 2 3 4 5 6 7 8 13 15'), 2, [0, 1, 0], ['노아', '살라', '제피']], ['예시 세팅 J', '슬레이어 10', [3, 0], 4.5, 12, mix('0 1 3 5 7 9 11 13 14 16'), 0, [1, 1, 1], ['노아', '살라', '제피']], ['예시 세팅 K', '슬레이어 11', [4, 0], 4.7, 33, mix('0 1 2 4 6 7 8 10 12 16'), 1, [0, 1, 0], ['노아', '살라', '제피']], ['예시 세팅 L', '슬레이어 12', [4, 1], 4.3, 19, mix('1 2 4 5 7 8 9 11 13 15'), 2, [1, 1, 0], ['노아', '살라', '제피']], ['예시 세팅 M', '슬레이어 13', [4, 2], 4.6, 27, mix('0 3 4 6 7 8 9 10 13 16'), 0, [0, 1, 1], ['노아', '살라', '제피']], ['예시 세팅 N', '슬레이어 14', [5, 0], 4.4, 16, mix('0 1 2 6 7 8 9 12 14 16'), 1, [1, 1, 0], ['노아', '살라', '제피']], ['예시 세팅 O', '슬레이어 15', [5, 1], 4.8, 22, mix('0 2 3 4 6 8 9 10 12 15'), 2, [0, 1, 0], ['노아', '살라', '제피']]].map((r, i) => ({ id: i, title: r[0], by: r[1], c: r[2][0], t: r[2][1], avg: r[3], n: r[4], set: r[5].map((x, j) => [x, j < 10 - r[6] ? 1 : 0]), stone: r[7].map((x, j) => x ? 10 + (i * 3 + j * 5) % 8 : 0), sp: r[8].slice(0, 3), f: [i % 4, (i >> 1) % 4, (i * 3) % 4], b: i % 5, memo: '여기에 올린 사람이 적은 한마디가 보여요.' }));
+    /* 앱에서는 예시를 빼고 이 기기에 저장한 것만 보여준다. 저장소를 연결하면 real 부분을 바꾼다.
+       예전 화면의 세팅 1, 2, 3은 state.sets에 그대로 남아 있고 보여주지는 않는다 */
+    const real = !!this.props.live, blank = { set: Array(10).fill(null), stone: [0, 0, 0], sp: [null, null, null], title: '', memo: '' };
+    const my = Number(this.props.stage ?? 512) || 0, reached = T.reduce((a, d, i) => d[1] && d[1] <= my ? i : a, 0);
+    const { sort, votes, added, w, me, nick = '', pin = '', fresh = 0 } = this.state, sheet = this.state.sheet === undefined ? this.props.sheet : this.state.sheet, first = this.props.view ?? 'list', view = this.state.page ?? (first === 'mine' ? 'list' : first), tab = this.state.tab ?? (first === 'mine' ? 1 : 0);
+    const box = () => document.querySelector('.page:not([hidden]) .scroll');
+    const to = (page, more) => { if (view === 'list' && box()) this.y = box().scrollTop; this.setState({ page, del: 0, ...more }); if (box()) box().scrollTop = page === 'list' && !more ? this.y || 0 : 0; };
+    const cat = this.state.cat ?? 0, wc = w.c ?? 0, tier = this.state.tier ?? reached, sub = cat ? this.state.sub ?? 0 : tier, wt = w.t ?? (wc ? 0 : reached);
+    const label = (c = 0, t) => c === 0 ? T[t][0] + ' 승급' : CATS[c][1].length ? CATS[c][0] + ', ' + CATS[c][1][t] : CATS[c][0];
+    /* 내 세팅은 자리마다 하나. 승급은 한 자리, 시공과 은신처는 세부마다 한 자리 */
+    const spotKey = (c = 0, t) => c + '-' + (c ? t : 0), own = this.state.own ?? (real ? {} : { '0-0': demo[1], '2-0': demo[8] });
+    const all = [...added.map((r) => ({ ...r, me: true, by: me || '나' })), ...(real ? [] : demo)].map((r) => { const v = votes[r.id], n = r.n + (v ? 1 : 0); return { ...r, n, avg: n ? (r.avg * r.n + (v || 0)) / n : 0 }; });
+    /* 평가가 적을 때 5점 하나로 1위가 되지 않도록 3.5점 다섯 표를 더해서 순위를 낸다 */
+    const score = (r) => (r.avg * r.n + 17.5) / (r.n + 5);
+    const spot = (n) => (D.find((d) => d[0] === n) || D[0])[4], tierAt = (i) => (i % 5) * 25 + '% ' + Math.floor(i / 5) * 25 + '%';
+    const spiritAt = (n) => { const k = S.indexOf(n) + 12; return (k % 6) * 20 + '% ' + Math.floor(k / 6) * 33.333 + '%'; };
+    /* 스톤은 역삼각형, 네모, 마름모 자리마다 하나. 0은 비움, 1은 예전 기록(속성 없이 사용만 표시), 10부터는 속성 * 2 + 등급(A 0, B 1) */
+    const SHAPES = [['역삼각형', 'M4 6h26L17 30z', '9px'], ['네모', 'M5 5h24v24H5z', '0'], ['마름모', 'M17 3l14 14-14 14L3 17z', '0']], ELS = [['불', '#D92B2B', '#FFFFFF'], ['물', '#2457F0', '#FFFFFF'], ['바람', '#45D3C2', '#08312C'], ['땅', '#EDB93C', '#3A2A00']];
+    const stone = (i, code) => { const [name, d, lift] = SHAPES[i], el = code >= 10 ? ELS[(code - 10) >> 1] : null, grade = el ? 'AB'[code % 2] : '', value = el ? el[0] + ' ' + grade : code ? '사용' : name; return { name, d, lift, grade, value, fill: el ? el[1] : 'none', line: el ? el[1] : code ? 'var(--blue)' : 'var(--sub)', on: el ? el[2] : 'var(--sub)', ink: code ? 'var(--ink)' : 'var(--sub)', label: name + ' 스톤, ' + (code ? value : '비어 있음'), pickLabel: name + ' 스톤 고르기' + (code ? ', 지금 ' + value : ''), open: () => this.setState({ sheet: 'stone', at: i }) }; };
+    const stones = (list) => SHAPES.map((x, i) => stone(i, Number(list[i]) || 0));
+    /* 비스트는 하나만. 기록은 순서 번호이고 없으면 null */
+    const B = [['그림자 늑대', ['야생'], '스킬을 쓰면 공격력 증가', '전투 중 액티브 공격 스킬 18회 사용 시, 10초간 공격력 증가 +35%', '각성 4, 친밀도 Lv.40', [['전투 공격력 / 체력', '17.47%'], ['탑승 중 공격력 증가', '13.5%']]],
+      ['장군 멧돼지', ['야생'], '뒤로 밀리면 공격력 증가', '전투 중 6번 뒤로 밀릴 시, 30초간 공격력 증가 +22.5%', '각성 1, 친밀도 Lv.20', [['전투 공격력 / 체력', '12.25%'], ['탑승 중 공격력 증가', '7.31%']]],
+      ['균열 룬 골렘', ['마법'], '시공의 균열에서 데미지와 스턴', '[시공의 균열]에서 5초간 스킬을 사용하지 않을 시, 균열의 마수 체력 880%의 데미지. 추가 스턴 100%', '각성 1, 친밀도 Lv.20', [['전투 공격력 / 체력', '12.25%'], ['탑승 중 획득하는 친밀도 증가', '7.31%']]],
+      ['빛의 드라코', ['비행', '마법'], '보스에게 가하는 데미지 증가', '가속의 검, 땅의 의지, 굽이치는 칼날, 타오르는 검 스킬의 최대 스택 달성 시, 60초간 보스에게 가하는 데미지 +32.5% 증가', '각성 1, 친밀도 Lv.20', [['전투 공격력 / 체력', '24.51%'], ['탑승 중 이동 속도 증가', '2.92%'], ['탑승 중 획득하는 친밀도 증가', '7.31%']]],
+      ['황금 박쥐', ['비행'], '많이 처치하면 이동 속도 증가', '전투 중 100마리 처치 시, 30초간 이동 속도 +30% 증가', '각성 0, 친밀도 Lv.10', [['전투 공격력 / 체력', '10.52%'], ['탑승 중 이동 속도 증가', '2.2%']]]], beastShut = (c, t) => !c && t < 14;
+    const beastOf = (c, t, b) => { const shut = beastShut(c, t), x = shut ? null : B[b ?? -1] || null; return { beastNone: x ? 'none' : 'block', beastNote: shut ? '워프로스트 승급부터 열려요' : '적지 않았어요', beastShow: x ? 'flex' : 'none', beastArt: x ? 'block' : 'none', beastAt: x ? b * 25 + '% 0' : '0% 0', beastInk: x ? 'var(--ink)' : 'var(--sub)', beastName: x ? x[0] : '선택', beastWhy: x ? x[2] : '' }; };
+    /* 사역마는 속성, 전투, 무기에서 하나씩. 기록은 순서 번호 세 개이고 고르지 않은 칸은 null */
+    const F = [['속성', [['히', '불 속성 데미지 증가'], ['아', '물 속성 데미지 증가'], ['제', '바람 속성 데미지 증가'], ['티', '땅 속성 데미지 증가']]], ['전투', [['쿠', '정해진 횟수만큼 공격'], ['포', '전투 시작 2초 뒤 공격'], ['샤', '범위 안 임의의 곳을 공격'], ['페', '일정 시간 1초마다 공격']]], ['무기', [['나', '범위 1 이내 공격'], ['무스', '범위 10 이내 공격'], ['리온', '범위 4 이내 공격'], ['르', '범위 7 이내 공격']]]], noFam = [null, null, null], famLocked = (c, t) => !c && t < 11, famName = (f) => f.map((x, i) => x === null ? '' : F[i][1][x][0]).join('');
+    const famOf = (r) => { const f = r.f || noFam, ok = !famLocked(r.c, r.t) && f.every((x) => x !== null); return { famName: ok ? famName(f) : '', famShow: ok ? 'grid' : 'none', famNone: ok ? 'none' : 'block', famNote: famLocked(r.c, r.t) ? '데몬메탈 승급부터 열려요' : '적지 않았어요', fam: ok ? F.map(([name, list], i) => ({ name, pick: list[f[i]][0] })) : [] }; };
+    const card = (r) => ({ ...famOf(r), title: r.title, by: r.by, tier: label(r.c, r.t), avg: r.n ? r.avg.toFixed(1) : '–', votes: r.n ? r.n + '명 평가' : '평가 전', star: r.n ? '#F2A900' : 'var(--off)', memo: r.memo || '남긴 한마디가 없어요.', ...beastOf(r.c, r.t, r.b), stones: stones(r.stone), spirits: r.sp.filter(Boolean).map((name) => ({ name, full: 'block', at: spiritAt(name) })),
+      skills: r.set.filter(Boolean).map(([name, a]) => ({ name, at: spot(name), mode: a ? '자동' : '수동', ink: a ? 'var(--sub)' : 'var(--blue)' })), me: !!r.me, open: () => to('detail', { seen: r.id, held: null }) });
+    const shown = all.filter((r) => (r.c ?? 0) === cat && (sub < 0 || r.t === sub)).sort((a, b) => sort ? b.id - a.id : score(b) - score(a));
+    const lead = !sort && shown.length && shown[0].n ? shown[0] : null, held = this.state.held && own[this.state.held], source = held && all.find((r) => r.id === held.id), cur = (held ? { ...held, n: source ? source.n : held.n, avg: source ? source.avg : held.avg } : all.find((r) => r.id === (this.state.seen ?? 0))) || { id: -1, t: 0, n: 0, set: [], stone: [], sp: [] }, vote = votes[cur.id] || 0;
+    const put = (v, more) => this.setState({ w: { ...w, ...v }, ...more }), swap = (list, i, v) => list.map((x, j) => j === i ? v : x);
+    const ask = (f) => { if (me) f(); else { this.after = f; this.setState({ sheet: 'login', nick: '', pin: '' }); } }, ready = nick.trim().length > 1 && (real || pin.length === 4);
+    const shut = { sheet: null }, at = this.state.at || 0, slot = sheet === 'skill' ? w.set[at] : sheet === 'spirit' ? w.sp[at] : null;
+    const wf = w.f || noFam, wfShut = famLocked(wc, wt), wfHalf = !wfShut && wf.some((x) => x !== null) && wf.includes(null);
+    const count = w.set.filter(Boolean).length, lack = [count < 10 ? '스킬 ' + (10 - count) + '개' : '', w.sp.some(Boolean) ? '' : '정령', wfHalf ? '사역마' : '', w.title.trim() ? '' : '세팅 이름'].filter(Boolean);
+    const keep = () => {
+      const id = w.edit ?? Math.max(99, ...added.map((r) => r.id)) + 1, r = { id, title: w.title.trim() || '이름 없는 세팅', c: wc, t: wt, avg: 0, n: 0, set: w.set, stone: w.stone, sp: w.sp, f: wfShut ? noFam : wf, b: beastShut(wc, wt) ? null : w.b ?? null, memo: w.memo.trim() };
+      to('list', { added: added.some((x) => x.id === id) ? added.map((x) => x.id === id ? r : x) : [r, ...added], w: blank, sort: 1, tab: 0, cat: wc, ...(wc ? { sub: wt } : { tier: wt }) });
+    };
+    const seg = (on) => on ? 'var(--seg)' : 'transparent';
+    const key = spotKey(cur.c, cur.t), body = (r) => JSON.stringify([r.id, r.title, r.set, r.stone, r.sp, r.f || noFam, r.b ?? null]), now = own[key], taken = !held && !!now && body(now) === body(cur);
+    const bring = () => { const { me: skip, ...copy } = cur; this.setState({ own: { ...own, [key]: copy }, sheet: null }); };
+    const drop = () => { const { [this.state.held]: gone, ...rest } = own; to('list', { own: rest, held: null }); };
+    const places = CATS.flatMap(([name, list], c) => c && list.length ? list.map((x, t) => [c, t, name + ', ' + x]) : [[c, 0, name]]);
+    /* 나란한 드롭다운 두 개. 더 고를 것이 없는 카테고리는 왼쪽 것만 넓게 보인다 */
+    const drops = (c, t) => { const more = CATS[c][1].length > 0, sub = t < 0 ? '전체 승급' : CATS[c][1][t] || ''; return { dropCols: more ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)', dropA: { name: CATS[c][0], label: '카테고리 고르기, 지금 ' + CATS[c][0], show: 'flex', open: () => this.setState({ sheet: 'cat' }) }, dropB: { name: sub, label: '세부 고르기, 지금 ' + sub, show: more ? 'flex' : 'none', open: () => this.setState({ sheet: 'tier' }) } }; };
+    const writing = view === 'write', inCat = writing ? wc : cat, chosen = sheet === 'fam' ? wf[at] : sheet === 'cat' ? inCat : writing ? wt : sub;
+    const options = sheet === 'fam' ? F[at][1].map(([name], i) => [i, name]) : sheet === 'cat' ? CATS.map((c, i) => [i, c[0]]) : (writing || inCat ? [] : [[-1, '전체 승급']]).concat(CATS[inCat][1].map((name, i) => [i, name]));
+    const acts = sheet === 'beast' && B[w.b ?? -1] ? [['빼기', () => put({ b: null }, shut)]] : sheet === 'stone' && w.stone[at] ? [['빼기', () => put({ stone: swap(w.stone, at, 0) }, shut)]] : sheet === 'skill' && slot ? [[slot[1] ? '수동으로 바꾸기' : '자동으로 바꾸기', () => put({ set: swap(w.set, at, [slot[0], slot[1] ? 0 : 1]) }, shut)], ['빼기', () => put({ set: swap(w.set, at, null) }, shut)]] : sheet === 'fam' && wf[at] !== null ? [['빼기', () => put({ f: swap(wf, at, null) }, shut)]] : sheet === 'spirit' && slot ? [['빼기', () => put({ sp: swap(w.sp, at, null) }, shut)]] : [];
+    return { theme, showNav, isList: view === 'list', isDetail: view === 'detail', isWrite: view === 'write', back: () => go(-1), inner: () => to('list'), toWrite: () => to('write', w.edit === undefined ? {} : { w: blank }),
+      tabs: ['모음', '내 세팅'].map((name, i) => ({ name, on: i === tab, bg: seg(i === tab), pick: () => this.setState({ tab: i }) })), isAll: !tab, isMine: !!tab, shownCount: shown.length,
+      ...drops(cat, sub),
+      places: places.map(([c, t, place]) => { const k = spotKey(c, t), r = own[k]; return { place: r && !c ? label(0, r.t) : place, title: r ? r.title : '비어 있어요', ink: r ? 'var(--ink)' : 'var(--sub)', act: r ? '' : '고르러 가기', show: r ? 'grid' : 'none', skills: r ? card(r).skills : [], open: () => r ? to('detail', { held: k }) : this.setState({ tab: 0, cat: c, sub: t }) }; }),
+      taken, takeText: held ? this.state.del ? '정말 뺄까요?' : '내 세팅에서 빼기' : taken ? '지금 내 세팅이에요' : '내 세팅으로 가져오기', takeBg: held || taken ? 'var(--off)' : 'var(--acc)', takeInk: held || taken ? 'var(--ink)' : '#FFFFFF',
+      take: () => held ? this.state.del ? drop() : this.setState({ del: 1 }) : taken ? null : now ? this.setState({ sheet: 'swap' }) : real ? bring() : ask(bring),
+      askSwap: sheet === 'swap', swapPlace: places.find(([c, t]) => spotKey(c, t) === key)?.[2] || '', swapOld: now ? now.title : '', swapNew: cur.title, swapYes: () => real || me ? bring() : ask(bring),
+      sortName: sort ? '최신순' : '별점순', flipSort: () => this.setState({ sort: sort ? 0 : 1 }),
+      hasTop: !!lead, top: lead ? card(lead) : { skills: [] }, rows: shown.filter((r) => r !== lead).map(card), none: !shown.length, noneText: '아직 올라온 세팅이 없어요. 첫 세팅을 올려보세요.',
+      d: card(cur), rateText: vote ? vote + '점을 줬어요' : '이 세팅은 어땠나요?', stars: [1, 2, 3, 4, 5].map((n) => ({ n, on: n === vote, fill: n <= vote ? '#F2A900' : 'var(--hole)', pick: () => ask(() => this.setState({ votes: { ...votes, [cur.id]: n === vote ? 0 : n } })) })),
+      count, w: { head: w.edit === undefined ? '세팅 올리기' : '세팅 고치기', title: w.title, memo: w.memo, ...drops(wc, wt), ...beastOf(wc, wt, w.b), beastNone: beastShut(wc, wt) ? 'block' : 'none', beastShow: beastShut(wc, wt) ? 'none' : 'flex', beastPad: B[w.b ?? -1] ? '10px' : '18px', openBeast: () => this.setState({ sheet: 'beast' }), famName: wfShut ? '' : famName(wf), famShow: wfShut ? 'none' : 'grid', famNone: wfShut ? 'block' : 'none', famNote: '데몬메탈 승급부터 열려요',
+        fam: F.map(([name, list], i) => { const v = wf[i] === null ? '' : list[wf[i]][0]; return { name, value: v || '선택', ink: v ? 'var(--ink)' : 'var(--sub)', label: name + ' 사역마 고르기' + (v ? ', 지금 ' + v : ''), open: () => this.setState({ sheet: 'fam', at: i }) }; }), stones: stones(w.stone), blocked: lack.length > 0, need: lack.length ? lack.join(', ') + '만 더 채우면 돼요' : '', goBg: lack.length ? 'var(--off)' : 'var(--acc)', goInk: lack.length ? 'var(--sub)' : '#FFFFFF',
+        slots: w.set.map((s, i) => ({ full: s ? 'block' : 'none', empty: s ? 'none' : 'inline', at: s ? spot(s[0]) : '0% 0%', label: s ? s[0] + ', ' + (s[1] ? '자동' : '수동') : (i + 1) + '번 스킬 고르기', pick: () => this.setState({ sheet: 'skill', at: i }) })),
+        spirits: w.sp.map((n, i) => ({ name: n || '+', ink: n ? 'var(--ink)' : 'var(--sub)', full: n ? 'block' : 'none', at: n ? spiritAt(n) : '0% 0%', label: n || (i + 1) + '번 정령 고르기', pick: () => this.setState({ sheet: 'spirit', at: i }) })) },
+      typeTitle: (e) => put({ title: e.target.value }), typeMemo: (e) => put({ memo: e.target.value }),
+      submit: () => { if (!lack.length) ask(keep); },
+      others: held ? !!source && !source.me : !cur.me, edit: () => to('write', { w: { set: cur.set, stone: cur.stone, sp: cur.sp, f: cur.f || noFam, b: cur.b ?? null, title: cur.title, memo: cur.memo || '', c: cur.c ?? 0, t: cur.t, edit: cur.id } }), removeText: this.state.del ? '정말 지울까요?' : '지우기', remove: () => this.state.del ? to('list', { added: added.filter((r) => r.id !== cur.id) }) : this.setState({ del: 1 }),
+      noticeShow: real && !tab ? 'block' : 'none', loginNote: real ? '세팅에 표시할 이름이에요. 숫자 4자리 로그인은 준비 중이라 지금은 이 기기에만 저장돼요.' : '올린 세팅과 별점이 이 닉네임에 저장돼요.', waysShow: real ? 'none' : 'grid', pinShow: real ? 'none' : 'flex', pinNote: real ? 'none' : 'block',
+      sheet: !!sheet, close: () => this.setState(shut), sheetTitle: sheet === 'swap' ? '내 세팅을 바꿀까요?' : sheet === 'login' ? real ? '닉네임' : (fresh ? '처음 시작하기' : '로그인') : sheet === 'skill' ? '스킬 고르기' : sheet === 'spirit' ? '정령 고르기' : sheet === 'beast' ? '비스트 고르기' : sheet === 'stone' ? '스킬 스톤' : sheet === 'fam' ? F[at][0] + ' 사역마' : sheet === 'cat' ? '카테고리' : CATS[view === 'write' ? wc : cat][0], hasCur: acts.length > 0, curCols: acts.length || 1, curActs: acts.map(([name, pick]) => ({ name, pick })),
+      pickLogin: sheet === 'login', nick, pin, ways: ['로그인', '처음이에요'].map((name, i) => ({ name, on: i === fresh, bg: seg(i === fresh), pick: () => this.setState({ fresh: i }) })), typeNick: (e) => this.setState({ nick: e.target.value }), typePin: (e) => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; this.setState({ pin: v }); },
+      loginOff: !ready, loginBg: ready ? 'var(--acc)' : 'var(--off)', loginInk: ready ? '#FFFFFF' : 'var(--sub)', loginText: real ? '확인' : fresh ? '시작하기' : '로그인', login: () => { if (!ready) return; const f = this.after; this.after = null; this.setState({ me: nick.trim(), pin: '', ...shut }); if (f) f(); },
+      meShow: me ? 'flex' : 'none', meName: me || '', meText: real ? '닉네임 바꾸기' : '로그아웃', meGo: () => real ? this.setState({ sheet: 'login', nick: me }) : this.setState({ me: null, votes: {} }),
+      pickTier: sheet === 'tier' || sheet === 'cat' || sheet === 'fam', pickSkill: sheet === 'skill', pickStone: sheet === 'stone', pickBeast: sheet === 'beast', beastList: B.map(([name, , why], i) => ({ name, why, on: i === w.b, at: i * 25 + '% 0', ink: i === w.b ? 'var(--blue)' : 'var(--ink)', pick: () => put({ b: i }, shut) })), stoneList: sheet === 'stone' ? [10, 12, 14, 16, 11, 13, 15, 17].map((code) => ({ ...stone(at, code), now: code === w.stone[at], ring: code === w.stone[at] ? 'inset 0 0 0 2px var(--blue)' : 'none', pick: () => put({ stone: swap(w.stone, at, code) }, shut) })) : [], pickSpirit: sheet === 'spirit',
+      tierList: options.map(([i, name]) => { const on = i === chosen; return { name, on, art: sheet === 'tier' && !inCat ? 'block' : 'none', at: tierAt(Math.max(0, i)), vis: i < 0 ? 'hidden' : 'visible', ink: on ? 'var(--blue)' : 'var(--ink)', note: sheet === 'fam' ? F[at][1][i][1] : writing ? '' : all.filter((r) => sheet === 'cat' ? (r.c ?? 0) === i : (r.c ?? 0) === inCat && (i < 0 || r.t === i)).length + '개',
+        pick: () => sheet === 'fam' ? put({ f: swap(wf, at, i) }, shut) : sheet === 'cat' ? writing ? put(i === wc ? {} : { c: i, t: undefined }, shut) : this.setState({ cat: i, ...(i === cat ? {} : { sub: 0 }), ...shut }) : writing ? put({ t: i }, shut) : this.setState({ ...(cat ? { sub: i } : { tier: i }), ...shut }) }; }),
+      skillList: D.filter((d) => !w.set.some((s) => s && s[0] === d[0])).map((d) => ({ name: d[0], at: d[4], pick: () => put({ set: swap(w.set, at, [d[0], 1]) }, shut) })), spiritList: S.filter((n) => !w.sp.includes(n)).map((name) => ({ name, at: spiritAt(name), pick: () => put({ sp: swap(w.sp, at, name) }, shut) })) };
+  }
+  },
+  /* 스킬 */
+  ASkill: class extends Logic {
+  constructor(props) { super(props); this.state = { q: '', el: '전체', gr: '전체' }; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const D = [["레이브","없음","레벨 추후 공개","불멸","57.143% 100%","기타"],["만트라","없음","레벨 추후 공개","불멸","71.429% 100%","기타"],["불기둥","불","Lv.400","신화","14.286% 20%","액티브"],["워리어번","불","레벨 추후 공개","신화","28.571% 20%","패시브"],["격류","물","Lv.200","신화","71.429% 40%","패시브"],["블리자드","물","Lv.350","신화","57.143% 40%","액티브"],["뇌신","바람","Lv.300","신화","85.714% 60%","패시브"],["신속","바람","Lv.450","신화","100% 60%","액티브"],["마수 사냥","땅","Lv.500","신화","14.286% 100%","액티브"],["괴력난신","땅","레벨 추후 공개","신화","42.857% 100%","패시브"],["연옥 화염 베기","불","Lv.120","전설","85.714% 0%","액티브"],["분노","불","Lv.200","전설","100% 0%","패시브"],["진 열풍","불","Lv.300","전설","0% 20%","액티브"],["메디테이션","물","Lv.100","전설","14.286% 40%","기타"],["아이스 타임","물","Lv.160","전설","28.571% 40%","액티브"],["수라 번개 베기","바람","Lv.140","전설","71.429% 60%","액티브"],["적뢰","바람","레벨 추후 공개","전설","0% 80%","액티브"],["기가 스트라이크","땅","Lv.180","전설","0% 100%","액티브"],["기가 임팩트","땅","레벨 추후 공개","전설","28.571% 100%","액티브"],["화염 파동","불","Lv.90","영웅","71.429% 0%","액티브"],["굽이치는 칼날","물","Lv.25","영웅","57.143% 20%","패시브"],["춤추는 파도","물","Lv.80","영웅","0% 40%","패시브"],["바람의 검","바람","Lv.35","영웅","0% 60%","패시브"],["전광석화","바람","Lv.40","영웅","14.286% 60%","액티브"],["강철의 의지","땅","Lv.50","영웅","57.143% 80%","패시브"],["라이프 마나","땅","Lv.140","영웅","100% 80%","패시브"],["타오르는 검","불","Lv.30","레어","28.571% 0%","패시브"],["화염 베기","불","Lv.70","레어","57.143% 0%","액티브"],["흐르는 칼날","물","Lv.15","레어","42.857% 20%","패시브"],["파도베기","물","Lv.45","레어","85.714% 20%","액티브"],["가속의 검","바람","Lv.15","레어","85.714% 40%","패시브"],["천둥 베기","바람","Lv.70","레어","42.857% 60%","액티브"],["땅의 의지","땅","Lv.30","레어","42.857% 80%","패시브"],["열풍","불","Lv.40","고급","42.857% 0%","액티브"],["아이스 샤워","물","Lv.60","고급","100% 20%","액티브"],["뇌격","바람","Lv.50","고급","28.571% 60%","액티브"],["고속이동","바람","Lv.90","고급","57.143% 60%","패시브"],["파워 스트라이크","땅","Lv.60","고급","71.429% 80%","액티브"],["파워 임팩트","땅","Lv.100","고급","85.714% 80%","액티브"],["불꽃 베기","불","Lv.10","일반","0% 0%","액티브"],["불의 검","불","Lv.20","일반","14.286% 0%","패시브"],["아이스 스톤","물","Lv.35","일반","71.429% 20%","액티브"],["마나의 축복","물","Lv.250","일반","42.857% 40%","패시브"],["번개 베기","바람","Lv.25","일반","100% 40%","액티브"],["대지의 축복","땅","Lv.10","일반","14.286% 80%","패시브"],["스톤 스트라이크","땅","Lv.20","일반","28.571% 80%","액티브"]];
+    const E = { 불: ['var(--fire)', 'var(--fireInk)'], 물: ['var(--water)', 'var(--waterInk)'], 바람: ['var(--wind)', 'var(--windInk)'], 땅: ['var(--earth)', 'var(--earthInk)'], 없음: ['var(--off)', 'var(--ink)'] };
+    const { q, el, gr } = this.state;
+    const f = D.filter((d) => (el === '전체' || d[1] === el) && (gr === '전체' || d[3] === gr) && d[0].replace(/ /g, '').includes(q.replace(/ /g, '')));
+    return { theme, showNav, toSet: () => go(9), q, type: (e) => this.setState({ q: e.target.value }), count: f.length, none: f.length === 0,
+      els: ['전체', '불', '물', '바람', '땅'].map((name) => { const on = el === name, c = E[name]; return { name, on, bg: on ? (c ? c[0] : 'var(--acc)') : 'var(--soft)', ink: on ? (c ? c[1] : '#FFFFFF') : 'var(--ink)', pick: () => this.setState({ el: name }) }; }),
+      grs: ['전체', '불멸', '신화', '전설', '영웅', '레어', '고급', '일반'].map((name) => ({ name, on: gr === name, ink: gr === name ? 'var(--blue)' : 'var(--sub)', weight: gr === name ? 700 : 500, pick: () => this.setState({ gr: name }) })),
+      list: f.map((d) => ({ name: d[0], el: d[1] === '없음' ? '무' : d[1], info: d[3] + ' · ' + d[5] + ' · ' + d[2], at: d[4], bg: E[d[1]][0], ink: E[d[1]][1] })) };
+  }
+  },
+  /* 소울 웨폰 */
+  ASoul: class extends Logic {
+  constructor(props) { super(props); this.state = { c: 0, q: '' }; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const { c, q } = this.state;
+    /* 이름|스테이지|지역|소울 색|필요한 소울|필요한 무기 등급|추가 공격력 */
+    const MADE = `순수|80|검은 숲|초|2,000|일반 1|6,300
+냉정|100|붉은 산맥|파|9,000|일반 3|9,750
+갈망|120|갈망의 땅|빨|28,000|일반 2|14,699
+노력|140|잊혀진 고성|초|75,000|레어 2|33,600
+인내|160|프로즌 우드|파|88,800|고급 4|72,000
+증오|180|증오의 땅|빨|109,200|고급 2|96,000
+위풍|200|모래 평원|초|375,000|일반 4|144,000
+고뇌|220|아슬란 북부 해안|파|450,000|레어 3|182,400
+환희|240|미지의 삼림|빨|525,000|영웅 3|230,400
+분노|260|분노의 협곡|초|1,875,000|고급 3|250,560
+위로|280|통곡의 숲|파|2,250,000|레어 2|309,120
+열망|300|바람 고원|빨|2,625,000|영웅 4|375,000
+긍지|320|불타는 땅|초|7,500,000|영웅 2|440,000
+용맹|340|붉은 사막|파|9,000,000|레어 1|492,000
+폭주|360|백야의 초원|빨|10,500,000|영웅 1|504,000
+무딘|380|하얀 숲|초|22,500,000|일반 4|559,000
+호쾌|400|달빛 평원|파|27,000,000|전설 3|616,000
+타락|420|변덕스러운 언덕|빨|31,500,000|영웅 3|675,000
+낭만|440|텅빈 숲|초|67,500,000|영웅 2|736,000
+고요|460|네필림 우드|파|81,000,000|레어 2|799,000
+망각|480|고대의 제단|빨|94,500,000|레어 4|864,000
+미련|500|고대 왕국의 유적|초|202,500,000|고급 4|931,000
+의지|520|유혹의 숲|파|243,000,000|전설 1|1,000,000
+투지|540|반딧불 동굴|빨|283,500,000|일반 4|1,260,000
+소망|560|버려진 부두|초|607,500,000|레어 1|1,452,000
+평정|580|별의 바다|파|729,000,000|일반 1|1,669,800
+로망|600|죽은자의 땅|빨|850,500,000|일반 3|1,916,640
+믿음|620|다크 우드|초|1,822,500,000|일반 2|2,196,150
+유혹|640|얼음 사막|파|2,187,000,000|레어 2|2,512,395
+상처|660|수수께끼 언덕|빨|2,551,500,000|고급 4|2,869,928
+야성|680|원시림|초|5,467,500,000|고급 2|3,273,844
+야망|700|거꾸로 숲|파|6,561,000,000|전설 3|3,729,844
+고독|720|혼백의 놀이터|빨|7,654,500,000|일반 4|4,244,305
+질투|740|상실의 숲|초|16,402,500,000|영웅 3|4,824,360
+지혜|760|지저 동굴|파|19,683,000,000|고급 3|5,477,984
+이상|780|안개길|빨|22,963,500,000|전설 3|6,214,088
+시련|800|벼랑끝|초|49,207,500,000|레어 1|7,042,633
+우정|820|수중 동굴|파|59,049,000,000|영웅 2|7,974,746
+노련|840|용의 무덤|빨|68,890,500,000|레어 1|9,022,856
+여유|860|망각의 심연|초|147,622,500,000|영웅 1|10,200,840
+자만|880|하늘섬|파|177,147,000,000|일반 4|11,524,192
+본능|900|고대의 유적|빨|206,671,500,000|전설 3|13,010,206
+황홀|920|거인의 잔|초|442,867,500,000|영웅 3|14,678,181
+명예|940|사막 협곡|파|531,441,000,000|영웅 2|16,549,649
+위대|960|땅 끝 소용돌이|빨|620,014,500,000|전설 1|18,648,629
+축복|980|예언의 땅|초|1,328,602,500,000|전설 4|21,001,909
+투혼|1000|별의 이야기|파|1,594,323,000,000|일반 4|23,639,358
+변화|1020|재의 바다|빨|1,860,043,500,000|고급 2|26,110,745
+흥미|1040|얼어붙은 안개숲|초|3,985,807,500,000|영웅 4|29,093,173
+총명|1060|기억의 언덕|파|4,782,969,000,000|일반 2|32,400,940
+탐욕|1080|혈석굴|빨|5,580,130,500,000|일반 4|36,068,451
+맹세|1100|황금빛 풀밭|초|11,957,422,500,000|전설 3|40,133,666
+불안|1120|버섯 군락|파|14,348,907,000,000|영웅 4|44,638,465
+혈기|1140|솟아나는 지층|빨|16,740,391,500,000|전설 1|49,629,046
+기대|1160|조여오는 덩굴|초|35,872,267,500,000|레어 4|55,156,359
+방황|1180|운명의 폭포|파|43,046,721,000,000|영웅 3|61,276,594
+일탈|1200|개와 늑대의 시간|빨|50,221,174,500,000|고급 2|68,051,704
+갈증|1220|송곳바위|초|107,616,802,500,000|영웅 4|75,549,993
+성실|1240|꿈의 나무|파|129,140,163,000,000|고급 1|83,846,756
+결의|1260|심판의 협곡|빨|150,663,523,500,000|영웅 1|93,024,982
+고양|1280|천둥고원|초|322,850,407,500,000|고급 2|103,176,129
+기백|1300|꿈의 나무|파|387,420,489,000,000|일반 1|114,400,980
+환상|1320|환상의 숲|빨|451,990,570,500,000|전설 3|126,810,578
+회의|1340|망각의 성채|초|968,551,222,500,000|영웅 1|140,527,256
+허무|1360|심연의 틈|파|1,162,261,467,000,000|레어 4|155,685,770
+집착|1380|붉은 뿌리 기슭|빨|1,355,971,711,500,000|레어 3|172,434,545
+여운|1400|잊혀진 낙원|초|2,905,653,667,500,000|고급 2|190,937,046
+정적|1420|얼어붙은 여명|파|3,486,784,401,000,000|고급 3|211,373,276
+애상|1440|붉은 노을|빨|4,067,915,134,500,000|영웅 4|233,941,438
+영원|1460|망령의 골짜기|초|8,716,961,002,500,000|영웅 3|258,859,746
+고결|1480|달이 잠든 바다|파|10,460,353,203,000,000|레어 3|286,368,424
+경험|1500|불사의 평원|빨|12,203,745,403,500,000|고급 3|316,731,899
+독립|1520|신록의 안식처|초|26,150,883,007,500,000|고급 4|350,241,216
+영감|1540|영원의 정원|파|31,381,059,609,000,000|전설 2|387,216,682
+몽환|1560|피어나는 도원|빨|36,611,236,210,500,000|레어 1|428,010,777
+집념|1580|난쟁이 마을|초|78,452,649,022,500,000|영웅 1|473,011,355
+냉철|1600|침묵의 평원|파|94,143,178,827,000,000|레어 2|522,645,149
+설렘|1620|달콤 동산|빨|109,833,740,012,560,000|전설 4|577,381,635
+만족|1640|풍류의 과실|초|235,357,998,622,093,000|영웅 3|637,737,262
+잔향|1660|푸른 경계의 회랑|파|282,429,598,346,512,000|전설 1|704,280,110
+전조|1680|격변하는 대지|빨|329,501,292,214,130,000|레어 4|777,635,000
+정화|1700|작은 생명의 쉼터|초|706,074,150,530,094,000|영웅 3|858,489,100
+투영|1720|거울의 성소|파|847,288,980,636,113,000|고급 3|947,598,095
+재회|1740|다시 만난 세계|빨|988,504,093,171,792,000|영웅 4|1,045,792,948
+절제|1760|샛별 아래 산골짜기|초|2,118,222,915,581,830,000|고급 1|1,153,987,330
+향수|1780|푸른 산호초 지대|파|2,541,867,498,698,190,000|영웅 1|1,273,185,777
+안식|1800|황혼의 화원|빨|2,965,510,133,050,500,000|고급 3|1,404,492,648
+숭고|1820|룬이 새겨진 산맥|초|6,354,664,570,822,500,000|영웅 2|1,549,121,950
+적막|1840|빛이 잠드는 숲|파|7,625,604,166,464,500,000|레어 3|1,708,408,137
+갈등|1860|고뇌의 갈림길|빨|8,896,530,399,151,500,000|전설 3|1,883,817,949
+태평|1880|푸른 바람의 목초지|초|19,063,993,712,467,500,000|레어 2|2,076,963,421`.split('\n').map((r) => r.split('|'));
+    const W = MADE.map((r) => r[0]);
+    const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+    const cho = (s) => [...s].map((x) => CHO[Math.floor((x.charCodeAt(0) - 44032) / 588)] || x).join('');
+    const key = q.trim(), f = W.map((name, i) => ({ name, k: i % 3 })).filter((w) => (!c || w.k === c - 1) && (w.name.includes(key) || cho(w.name).includes(key)));
+    /* 추천 소울젬 판. board에서 같은 글자는 소울젬 한 조각, 점은 막힌 칸 */
+    const INFO = {
+      긍지: { chaos: '10,000', effects: [['공격력', '+1.7%'], ['체력', '+4.7%']], board: ['aaa.', 'abc.', 'bbc.', '.bcc'] },
+      기대: { chaos: '90,576,403,664', effects: [['공격력', '+47.1%'], ['체력', '+201.2%']], board: ['aeeee', 'a...b', 'aabbb', '.ddd.', '..d..'] }
+    };
+    const pick = this.state.pick === undefined ? this.props.open : this.state.pick;
+    const wi = W.indexOf(pick), info = INFO[pick], made = MADE.find((r) => r[0] === pick), B = info ? info.board : [];
+    const spots = B.flatMap((row, y) => [...row].map((id, x) => ({ id, x, y })));
+    const shut = spots.filter((s) => s.id === '.');
+    const pieces = [...new Set(spots.map((s) => s.id))].filter((id) => id !== '.').map((id) => {
+      const S = spots.filter((s) => s.id === id), has = (x, y) => S.some((s) => s.x === x && s.y === y);
+      const right = S.filter((s) => has(s.x + 1, s.y)), down = S.filter((s) => has(s.x, s.y + 1));
+      const box = (x, y, w, h) => 'M' + (x + 0.16) + ' ' + (y + 0.16) + 'h' + (w - 0.32) + 'v' + (h - 0.32) + 'h' + (0.32 - w) + 'z';
+      return { body: S.map((s) => box(s.x, s.y, 1, 1)).join('') + right.map((s) => box(s.x, s.y, 2, 1)).join('') + down.map((s) => box(s.x, s.y, 1, 2)).join(''),
+        links: right.map((s) => 'M' + (s.x + 0.5) + ' ' + (s.y + 0.5) + 'h1').join('') + down.map((s) => 'M' + (s.x + 0.5) + ' ' + (s.y + 0.5) + 'v1').join('') };
+    });
+    /* 보석은 육각형을 여섯 면으로 나눠 그린다 */
+    const R = [[-0.18, -0.105], [0, -0.21], [0.18, -0.105], [0.18, 0.105], [0, 0.21], [-0.18, 0.105]];
+    const face = (n) => spots.filter((s) => s.id !== '.').map((s) => 'M' + (s.x + 0.5) + ' ' + (s.y + 0.5) + [R[n], R[(n + 1) % 6]].map((p) => 'L' + (s.x + 0.5 + p[0]).toFixed(3) + ' ' + (s.y + 0.5 + p[1]).toFixed(3)).join('') + 'z').join('');
+    const facts = info ? info.effects.map(([k, v]) => ['판 완성 시 ' + k, v]).concat(info.chaos ? [['카오스 소울 획득량', info.chaos]] : []) : [];
+    if (made) facts.push([{ 초: '초록', 파: '파란', 빨: '빨간' }[made[3]] + ' 소울', made[4]], ['필요한 무기', made[5] + '등급'], ['추가 공격력', '+' + made[6]]);
+    const focus = (id) => setTimeout(() => { const el = document.getElementById(id); if (el) el.focus({ preventScroll: true }); }, 0);
+    const show = (name) => { this.setState({ pick: name }); focus('sheet-close'); };
+    const close = () => { this.setState({ pick: null }); focus('soul-' + wi); };
+    const my = parseInt(this.props.stage ?? '512', 10) || 0, left = MADE.some((r) => Number(r[1]) > my), DOT = ['#2FA866', '#3F7BFF', '#EB524A'], DN = ['초록', '파란', '빨간'];
+    const card = (name) => { const i = W.indexOf(name), r = MADE[i]; return { name, id: 'soul-' + i, stage: r[1], place: r[2], cost: r[4], need: r[5] + '등급', dot: DOT[i % 3], dotName: DN[i % 3], at: (i % 10) / 9 * 100 + '% ' + Math.floor(i / 10) / 9 * 100 + '%', open: () => show(name) }; };
+    const cards = f.map((w) => card(w.name)), next = (MADE.find((r) => Number(r[1]) > my) || MADE[MADE.length - 1])[0];
+    const groups = [['앞으로 열릴 무기', cards.filter((w) => Number(w.stage) > my)], ['열린 무기', cards.filter((w) => Number(w.stage) <= my).reverse()]].filter((g) => g[1].length).map(([title, list]) => ({ title, list, count: list.length + '개' }));
+    const segs = ['전체', ...DN.map((v) => ({ 초록: '초록', 파란: '파랑', 빨간: '빨강' }[v]))].map((name, i) => ({ name, on: i === c, bg: i === c ? 'var(--seg)' : 'transparent', dot: i ? DOT[i - 1] : 'transparent', w: i ? '7px' : '0', gap: i ? '6px' : '0', pick: () => this.setState({ c: i }) }));
+    return { cards, groups, segs, hero: card(next), /* 지우면 검색칸 입력이 끊기므로 숨기기만 한다 */ heroShow: key ? 'none' : 'block', heroTitle: !my ? '첫 무기' : left ? '다음 무기' : '마지막 무기', theme, showNav, back: () => go(-1), q, opened: wi >= 0, known: facts.length > 0, unknown: !facts.length, hasBoard: B.length > 0, noBoard: !B.length, art: !!made, artAt: (wi % 10) / 9 * 100 + '% ' + Math.floor(wi / 10) / 9 * 100 + '%', close, pieces, box: '0 0 ' + (B.length || 4) + ' ' + (B.length || 4), blocked: shut.map((s) => 'M' + (s.x + 0.5) + ' ' + (s.y + 0.5) + 'h.001').join(''),
+      f0: face(0), f1: face(1), f2: face(2), f3: face(3), f4: face(4), f5: face(5),
+      w: wi < 0 ? {} : { name: pick, no: made ? made[2] + ', ' + made[1] + '\u00a0스테이지' : '소울 웨폰' },
+      rows: facts.map(([name, value], n) => ({ name, value, size: value.length > 20 ? '15px' : '19px', line: n ? '1px solid var(--hair)' : '0' })), boardText: B.length + '칸씩 ' + B.length + '줄 판, 소울젬 ' + pieces.length + '개, 막힌 칸 ' + shut.length + '개',
+      type: (e) => this.setState({ q: e.target.value }),
+      count: f.length, none: f.length === 0 };
+  }
+  },
+  /* 정령 */
+  ASpirit: class extends Logic {
+  constructor(props) { super(props); this.state = { m: 1 }; }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const m = this.state.m;
+    const data = [['불', 'fire', [['살라', '화염의 숨결'], ['뭄', '군림'], ['보', '야생의 심장']]], ['물', 'water', [['토드', '골드 럼블'], ['루가', '심연의 이해'], ['아크', '타임 프리즈']]], ['바람', 'wind', [['제피', '심판의 뇌격'], ['카트', '도둑 바람'], ['헤르', '윈드 포스']]], ['땅', 'earth', [['노아', '최후의 투지'], ['로어', '광야의 포효'], ['라돈', '지반 가르기']]]];
+    return { theme, showNav, back: () => go(-1),
+      tabs: ['전설', '신화'].map((name, i) => ({ name, on: i === m, bg: i === m ? 'var(--seg)' : 'transparent', ink: i === m ? 'var(--ink)' : 'var(--sub)', pick: () => this.setState({ m: i }) })),
+      groups: data.map(([name, key, list], g) => ({ name, bg: 'var(--' + key + ')', ink: 'var(--' + key + 'Ink)', items: list.map(([n, skill], j) => { const k = g * 3 + j + m * 12; return { name: n, skill, at: (k % 6) * 20 + '% ' + Math.floor(k / 6) * 33.333 + '%' }; }) })) };
+  }
+  },
+  /* 공략 찾기 */
+  AWiki: class extends Logic {
+  constructor(props) {
+    super(props);
+    this.state = { q: '', cat: '주의', open: 0 };
+  }
+  renderVals() {
+    const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
+    const { q, cat, open } = this.state;
+    const names = ['주의', '자사', '강화', '스탯', '사역마', '동료', '길드', '보상'];
+    const data = [
+      ['주의', '스킬은 합성 말고 강화', '스킬 숙련도가 올라 모든 속성 공격력이 늘어납니다.'],
+      ['주의', '최고 스테이지 자사 금지', '스킬 한 방에 잡히는 스테이지에서 돌리세요.'],
+      ['주의', '열풍보다 화염베기 각성 먼저', '열풍을 먼저 하면 마스터리 포인트가 부족해집니다.'],
+      ['주의', '에메랄드로 스킬 슬롯 늘리지 않기', '정령 슬롯은 200 스테이지 후 끝까지 늘려도 됩니다.'],
+      ['자사', '4자사는 골드와 경험치', '166 스테이지부터. 신속 원콤이 나는 곳에서 돌립니다.'],
+      ['자사', '18자사는 큐브, 장비, 소울', '186 스테이지부터. 전광석화 원콤이 나는 곳에서 돌립니다.'],
+      ['자사', '오프라인이 나을 때', '골드 승급 전이거나, 신속이 없거나, 원콤이 안 날 때입니다.'],
+      ['강화', '치명타 확률을 먼저 만렙', '1,000레벨이 되면 회심의 일격이 열립니다.'],
+      ['강화', '그다음은 회심의 일격 확률', '이어서 치명타 데미지. 공격력과 체력은 퀘스트를 따라 올립니다.'],
+      ['스탯', 'ACC, LUK, CRI, STR, DODGE', '명중을 먼저 올려야 스킬 MISS가 줄어듭니다.'],
+      ['스탯', '잠재된 힘은 STR과 CRI 먼저', '둘 다 10을 맞춘 다음 LUK을 10으로 올립니다.'],
+      ['사역마', '등반 조합은 히, 쿠, 나', '히는 불 속성, 쿠는 공격 횟수, 나는 범위 1 이내 공격입니다.'],
+      ['사역마', '융합은 같은 종류끼리', '같은 이름끼리 융합하면 확률이 더 높습니다.'],
+      ['동료', '1페이지에서 먼저 만렙', '엘리 요정의 노래, 지크 검무, 미호 섀도우 스텝, 루나 마나 도프.'],
+      ['동료', '승급 옵션', '모두 추가 공격력 20%로 맞춥니다.'],
+      ['길드', '길드 코인 1,500개 남겨 두기', '메디테이션 스킬이 오늘의 상품에 나올 수 있습니다.'],
+      ['길드', '길드 의뢰는 주 1회', '길드 레벨 9부터 참여할 수 있습니다.'],
+      ['보상', '다이아 쿠폰 WELCOMESLAYER', '서버 채팅창에 대문자로 입력하면 5,000 다이아.'],
+      ['보상', '다이아는 18시와 21시', '18시에 1,000개, 21시에 5,000개가 들어옵니다.'],
+      ['보상', '주말 핫타임은 00시 10분', '토요일과 일요일에 들어옵니다.']
+    ];
+    const key = q.trim().toLowerCase();
+    const found = data.filter((r) => key ? r.join(' ').toLowerCase().includes(key) : r[0] === cat);
+    return {
+      theme, showNav, back: () => go(-1),
+      q, none: found.length === 0,
+      type: (e) => this.setState({ q: e.target.value, open: 0 }),
+      head: key ? '검색 결과 ' + found.length + '개' : cat === '주의' ? '하면 후회해요' : cat,
+      hits: found.map(([, t, d], i) => ({ t, d, open: i === open, turn: i === open ? 'rotate(180deg)' : 'none', rule: i === found.length - 1 ? 'transparent' : 'var(--line)', pick: () => this.setState({ open: i === open ? -1 : i }) })),
+      cats: names.map((name) => {
+        const on = !key && name === cat;
+        return { name, on, bg: on ? 'var(--acc)' : 'var(--off)', ink: on ? '#FFFFFF' : 'var(--ink)', pick: () => this.setState({ cat: name, q: '', open: 0 }) };
+      })
+    };
+  }
+  },
+});
+
+/* 5. 시작 */
+function start(kept) {
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+  if (kept && kept.c) saved = kept;
+  theme = saved.theme || null; stage = saved.stage || '';
+  trail = [fromHash()];
+  $('pages').innerHTML = PAGES.map((p, i) => (i === 4 ? '' : `<div id="s${i}" class="page" hidden></div>`)).join('');
+  draw();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(pack);
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+}
+</script>
+</body>
+</html>
