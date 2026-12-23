@@ -9,6 +9,7 @@ service cloud.firestore {
     // 닉네임은 한 사람만. users와 names를 함께 만들어야 하고 나중에 바꿀 수 없다
     match /users/{uid} {
       allow get: if inn() && uid == me();
+      allow list: if admin(); // 가입자 명단은 관리자만
       allow create: if inn() && uid == me() && request.resource.data.keys().hasOnly(['nick', 'key'])
         && request.resource.data.nick.matches('[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9_]{2,10}')
         && request.resource.data.key == request.resource.data.nick.lower()
