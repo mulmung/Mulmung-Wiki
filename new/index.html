@@ -177,6 +177,29 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 </div>
 </template>
 
+<!-- 이벤트 -->
+<template id="t-AEvent">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 15px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 20px 20px 100px; display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{isList}}"><button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em">이벤트</h1><sc-if value="{{boss}}"><button type="button" onClick="{{toWrite}}" style="height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--acc); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">이벤트 올리기</button></sc-if></div>
+<div role="group" aria-label="종류" style="flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{tabs}}" as="c"><button type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="min-height: 40px; padding: 0; border: 0; border-radius: 20px; background: {{c.bg}}; color: {{c.ink}}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{c.name}}</button></sc-for></div>
+<sc-for list="{{groups}}" as="g"><section style="flex: none; display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em">{{g.name}}</h2><div style="padding: 2px 16px; border-radius: 20px; background: var(--soft)"><sc-for list="{{g.rows}}" as="e"><div style="border-bottom: 1px solid {{e.rule}}; opacity: {{e.fade}}"><a href="{{e.url}}" target="_blank" rel="noopener noreferrer" style="padding: 12px 0; color: inherit; text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px"><span style="padding: 2px 9px; border-radius: 11px; background: {{e.bg}}; color: {{e.chip}}; font-size: 12px; font-weight: 700">{{e.kind}}</span><span style="font-weight: 600; line-height: 1.35; overflow-wrap: anywhere">{{e.title}}</span><span style="font-size: 13px; color: var(--sub)">{{e.when}}</span></span><span style="flex: none; font-size: 13px; font-weight: 700; color: {{e.tone}}">{{e.left}}</span></a><sc-if value="{{boss}}"><button type="button" aria-label="{{e.editLabel}}" onClick="{{e.edit}}" style="height: 40px; margin: -6px 0 6px -10px; padding: 0 10px; border: 0; background: transparent; color: var(--blue); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">수정하기</button></sc-if></div></sc-for></div></section></sc-for>
+<sc-if value="{{none}}"><p style="margin: 0; padding: 18px 16px; border-radius: 20px; background: var(--soft); color: var(--sub)">{{note}}</p></sc-if></sc-if>
+<sc-if value="{{isWrite}}"><button type="button" id="view-back" aria-label="뒤로" onClick="{{inner}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<h1 style="flex: none; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em">{{w.head}}</h1>
+<div style="flex: none; display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 600"><span>종류</span><div role="group" aria-label="종류 고르기" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{kinds}}" as="c"><button type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="min-height: 40px; padding: 0; border: 0; border-radius: 20px; background: {{c.bg}}; color: {{c.ink}}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{c.name}}</button></sc-for></div></div>
+<label style="flex: none; display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 600">카페 글 주소<input id="ev-url" type="text" inputmode="url" autocomplete="off" placeholder="복사한 주소 붙여넣기" value="{{w.url}}" onChange="{{typeUrl}}" style="width: 100%; min-width: 0; height: 52px; box-sizing: border-box; border: 0; border-radius: 16px; padding: 0 16px; background: var(--soft); color: var(--ink); font: inherit"></label>
+<label style="flex: none; display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 600">제목<input id="ev-title" type="text" maxlength="40" autocomplete="off" placeholder="이벤트 이름" value="{{w.title}}" onChange="{{typeTitle}}" style="width: 100%; min-width: 0; height: 52px; box-sizing: border-box; border: 0; border-radius: 16px; padding: 0 16px; background: var(--soft); color: var(--ink); font: inherit"></label>
+<div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><label style="display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 600">시작일<input id="ev-from" type="date" value="{{w.from}}" onChange="{{typeFrom}}" style="width: 100%; min-width: 0; height: 52px; box-sizing: border-box; border: 0; border-radius: 16px; padding: 0 16px; background: var(--soft); color: var(--ink); font: inherit"></label><label style="display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 600">종료일<input id="ev-to" type="date" value="{{w.to}}" onChange="{{typeTo}}" style="width: 100%; min-width: 0; height: 52px; box-sizing: border-box; border: 0; border-radius: 16px; padding: 0 16px; background: var(--soft); color: var(--ink); font: inherit"></label></div>
+<p style="flex: none; margin: -10px 0 0; font-size: 13px; color: var(--sub)">종료일을 모르면 비워 두세요. 종료일이 지나면 홈에서 저절로 빠져요.</p>
+<p role="alert" style="display: {{needShow}}; flex: none; margin: 0; font-weight: 600; color: {{needInk}}">{{need}}</p>
+<button type="button" aria-disabled="{{off}}" onClick="{{submit}}" style="flex: none; height: 52px; padding: 0; border: 0; border-radius: 18px; background: {{goBg}}; color: {{goInk}}; font: inherit; font-weight: 700; cursor: pointer">{{goText}}</button>
+<sc-if value="{{old}}"><button type="button" onClick="{{remove}}" style="flex: none; height: 52px; padding: 0; border: 0; border-radius: 18px; background: var(--soft); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer">{{removeText}}</button></sc-if></sc-if>
+</div>
+</div>
+</template>
+
 <!-- 홈 -->
 <template id="t-AHome">
 <div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 15px; line-height: 1.4; word-break: keep-all">
@@ -195,11 +218,9 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 <div aria-hidden="true" style="height: 8px; border-radius: 4px; background: var(--off)"><div style="width: {{bar}}; height: 8px; border-radius: 4px; background: var(--acc)"></div></div>
 <div style="display: flex; align-items: center; justify-content: space-between; font-weight: 600"><label for="my-stage" style="display: flex; align-items: center; gap: 10px">내 스테이지<input id="my-stage" type="text" inputmode="numeric" maxlength="4" placeholder="입력" value="{{stage}}" onChange="{{typeStage}}" style="width: 68px; height: 40px; box-sizing: border-box; border: 0; border-radius: 13px; padding: 0 8px; background: var(--soft); color: var(--blue); font: inherit; font-size: 16px; font-weight: 700; text-align: center"></label><span style="color: var(--sub)">목표 {{target}}</span></div>
 </section>
-<section aria-label="바로가기" style="flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; font-size: 13px; font-weight: 600; text-align: center">
-<button type="button" onClick="{{toDiamond}}" style="padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer"><span style="width: 56px; height: 56px; border-radius: 18px; background: var(--soft); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 24 24"><path d="M7 4h10l4.500 6L12 21 2.500 10z" fill="#5B9BFF"></path><path d="M7 4l1.500 6h-6zM17 4l-1.500 6h6z" fill="#BBD6FF"></path><path d="M7 4h10l-1.500 6h-7z" fill="#E4EFFF"></path><path d="M8.500 10h7L12 21z" fill="#8DBAFF"></path></svg></span>다이아</button>
-<button type="button" onClick="{{toCraft}}" style="padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer"><span style="width: 56px; height: 56px; border-radius: 18px; background: var(--soft); display: flex; align-items: center; justify-content: center"><span class="sk" style="width: 36px; height: 36px; border-radius: 9px; background-position: 57.143% 40%"></span></span>제작 순서</button>
-<button type="button" onClick="{{toSpirit}}" style="padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer"><span style="width: 56px; height: 56px; border-radius: 18px; background: var(--soft); display: flex; align-items: center; justify-content: center"><span class="sp" style="width: 48px; height: 48px; background-position: 0% 66.667%"></span></span>정령</button>
-<button type="button" onClick="{{toWiki}}" style="padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer"><span style="width: 56px; height: 56px; border-radius: 18px; background: var(--soft); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 24 24"><path d="M12 6c-2.500-1.800-5.500-2-9-1.500V18c3.500-.5 6.500-.3 9 1.500z" fill="#8DBAFF"></path><path d="M12 6c2.500-1.800 5.500-2 9-1.500V18c-3.500-.5-6.500-.3-9 1.500z" fill="#5B9BFF"></path></svg></span>공략 찾기</button>
+<section aria-label="이벤트" style="flex: none; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.03em">이벤트</h2><button type="button" onClick="{{toEvents}}" style="min-height: 40px; margin: -8px -8px -8px 0; padding: 0 8px; border: 0; background: transparent; color: var(--blue); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{evMore}}</button></div>
+<div style="padding: 2px 16px; border-radius: 20px; background: var(--soft); display: flex; flex-direction: column"><sc-for list="{{events}}" as="e"><div style="border-bottom: 1px solid {{e.rule}}"><a href="{{e.url}}" target="_blank" rel="noopener noreferrer" style="padding: 11px 0; color: inherit; text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px"><span style="padding: 2px 9px; border-radius: 11px; background: {{e.bg}}; color: {{e.chip}}; font-size: 12px; font-weight: 700">{{e.kind}}</span><span style="font-weight: 600; line-height: 1.35; overflow-wrap: anywhere">{{e.title}}</span><span style="font-size: 13px; color: var(--sub)">{{e.when}}</span></span><span style="flex: none; font-size: 13px; font-weight: 700; color: {{e.tone}}">{{e.left}}</span></a></div></sc-for><sc-if value="{{evNone}}"><p style="margin: 0; padding: 16px 0; font-size: 14px; color: var(--sub)">{{evNote}}</p></sc-if></div>
 </section>
 <button type="button" onClick="{{toOrb}}" style="flex: none; position: relative; overflow: hidden; height: 84px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--acc); color: #FFFFFF; font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: pointer"><span style="font-size: 18px; font-weight: 700; letter-spacing: -0.03em">블랙 오브 계산기</span><span style="font-size: 14px">바꾸면 이득인지 바로 비교</span><svg aria-hidden="true" width="104" height="104" viewBox="0 0 132 132" style="position: absolute; right: -10px; top: -2px"><circle cx="66" cy="66" r="52" fill="#10162E"></circle><circle cx="58" cy="57" r="38" fill="#1D2750"></circle><circle cx="52" cy="50" r="22" fill="#34427A"></circle><path d="M34 52a36 36 0 0 1 24-22" fill="none" stroke="#C9D6FF" stroke-width="6" stroke-linecap="round"></path></svg></button>
 <section style="flex: none; display: flex; flex-direction: column; gap: 6px">
@@ -512,7 +533,7 @@ function pack() {
 function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch (e) { /* 저장을 막은 브라우저에서는 그대로 쓴다 */ } if (HOSTED) cloud.touch(); }
 
 /* 3. 화면 이동 */
-const PAGES = [['home', 'AHome'], ['promotion', 'APromo'], ['skills', 'ASkill'], ['orb', 'AOrb'], ['menu', 'AMenu'], ['diamond', 'ADiamond'], ['craft', 'ACraft'], ['spirits', 'ASpirit'], ['tips', 'AWiki'], ['loadout', 'ASetting'], ['soul', 'ASoul'], ['familiar', 'AFamiliar'], ['path', 'ACareer'], ['adventure', 'AAdventure'], ['faq', 'AFaq']];
+const PAGES = [['home', 'AHome'], ['promotion', 'APromo'], ['skills', 'ASkill'], ['orb', 'AOrb'], ['menu', 'AMenu'], ['diamond', 'ADiamond'], ['craft', 'ACraft'], ['spirits', 'ASpirit'], ['tips', 'AWiki'], ['loadout', 'ASetting'], ['soul', 'ASoul'], ['familiar', 'AFamiliar'], ['path', 'ACareer'], ['adventure', 'AAdventure'], ['faq', 'AFaq'], ['events', 'AEvent']];
 const $ = (id) => document.getElementById(id);
 let trail = [0], menu = false, opener = null;
 const fromHash = () => { const i = PAGES.findIndex(([h]) => '#' + h === location.hash); return i < 0 || i === 4 ? 0 : i; };
@@ -527,6 +548,7 @@ function go(i) {
     i = 0;
   }
   if (PAGES[i][0] === 'loadout' && live.ASetting && i !== top()) live.ASetting.state = { ...live.ASetting.state, page: 'list', sheet: null };
+  if (PAGES[i][0] === 'events' && live.AEvent && i !== top()) live.AEvent.state = {};
   if (i !== top()) { trail.push(i); draw(); $('s' + i).querySelector('.scroll').scrollTop = 0; location.hash = PAGES[i][0]; }
   else { draw(); if (!had) $('s' + i).querySelector('.scroll').scrollTo({ top: 0, behavior: 'smooth' }); }
 }
@@ -706,6 +728,28 @@ const cloud = {
     if (id) await updateDoc(ref, body); else await setDoc(ref, { ...body, uid: this.uid, by: this.nick, sum: 0, n: 0, at: serverTimestamp() });
     const now = await getDoc(ref); this.docs.set(ref.id, this.row(ref.id, now.data()));
   },
+  /* 이벤트: 누구나 보고 관리자만 올린다. 5분 동안 다시 묻지 않는다 */
+  events: [], evAsked: null,
+  wantEvents() {
+    const was = this.evAsked;
+    if (was && (was.wait || Date.now() - was.time < (was.fail ? 15000 : 300000))) return was;
+    const now = this.evAsked = { wait: true, time: Date.now() };
+    (async () => {
+      await this.open();
+      const { getDocs, query, collection, orderBy, limit } = this.f;
+      const got = await getDocs(query(collection(this.db, 'events'), orderBy('from', 'desc'), limit(30))), list = [];
+      got.forEach((d) => { const r = { id: d.id, ...d.data() }; if (cafe(r.url)) list.push(r); });
+      this.events = list;
+    })().catch(() => { now.fail = true; }).finally(() => { now.wait = false; now.time = Date.now(); draw(); });
+    return now;
+  },
+  async postEvent({ id, k, title, url, from, to }) {
+    const { collection, doc, setDoc, serverTimestamp } = this.f, body = { k, title, url, from, to };
+    const ref = id ? this.ref('events', id) : doc(collection(this.db, 'events'));
+    await setDoc(ref, { ...body, at: serverTimestamp() });
+    this.events = [{ id: ref.id, ...body }, ...this.events.filter((r) => r.id !== ref.id)];
+  },
+  async dropEvent(id) { await this.f.deleteDoc(this.ref('events', id)); this.events = this.events.filter((r) => r.id !== id); },
   async drop(id) { await this.f.deleteDoc(this.ref('settings', id)); this.docs.delete(id); },
   /* 별점은 표와 합계를 한 번에 바꾼다. 둘이 맞지 않으면 규칙이 막는다 */
   async vote(id, v) {
@@ -723,6 +767,21 @@ const cloud = {
     this.docs.set(id, this.row(id, next));
   }
 };
+/* 이벤트 종류. 저장할 때는 순서 번호를 쓰므로 새 종류는 맨 뒤에 붙이고 firestore.rules의 범위도 늘린다 */
+const KINDS = [['이벤트', 'earth'], ['용의 협곡', 'fire'], ['시즌 스킬', 'water']];
+const cafe = (u) => /^https:\/\/((m\.)?cafe\.naver\.com|naver\.me)\/\S+$/.test(u || '');
+/* 게임이 한국 시간으로 돌아가므로 날짜도 한국 기준으로 센다 */
+const today = () => new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+function eventRow(r) {
+  const now = today(), days = (d) => Math.round((Date.parse(d) - Date.parse(now)) / 864e5), md = (d) => Number(d.slice(5, 7)) + '.' + Number(d.slice(8));
+  const step = r.to && r.to < now ? 2 : r.from > now ? 1 : 0, left = step ? days(r.from) : r.to ? days(r.to) : null, [kind, hue] = KINDS[r.k] || KINDS[0];
+  return { ...r, step, kind, bg: 'var(--' + hue + ')', chip: 'var(--' + hue + 'Ink)', when: md(r.from) + ' ~ ' + (r.to ? md(r.to) : '종료일 미정'), fade: step === 2 ? 0.6 : 1, editLabel: r.title + ' 수정하기',
+    left: step === 2 ? '종료' : step ? left + '일 뒤 시작' : left === null ? '진행 중' : left ? left + '일 남음' : '오늘 종료', tone: step ? 'var(--sub)' : left !== null && left < 3 ? 'var(--fireInk)' : 'var(--blue)' };
+}
+const ruled = (list) => list.map((r, i) => ({ ...r, rule: i === list.length - 1 ? 'transparent' : 'var(--line)' }));
+/* 진행 중은 빨리 끝나는 순서, 예정은 빨리 시작하는 순서, 끝난 것은 최근 순서 */
+const eventsBy = (net, step) => (net ? net.events : []).map(eventRow).filter((r) => r.step === step).sort((a, b) => step === 2 ? b.to.localeCompare(a.to) : step ? a.from.localeCompare(b.from) : (a.to || '9').localeCompare(b.to || '9'));
+const eventNote = (load, none) => load && load.wait ? '불러오는 중이에요.' : load && load.fail ? '이벤트를 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.' : none;
 const HOSTED = /\.github\.io$/.test(location.hostname);
 /* 저장된 기록으로 바꾼다. 쓰고 있던 세팅과 보고 있던 화면은 그대로 둔다 */
 function restore(next) {
@@ -866,6 +925,28 @@ Object.assign(SCREENS, {
     return { theme, showNav, back: () => go(-1), fx: X.map(([t, e, u, r], i) => ({ t, e, u, r, on: i === o, turn: i === o ? 'rotate(180deg)' : 'none', flip: () => this.setState({ o: i === o ? -1 : i }) })) };
   }
   },
+  /* 이벤트 */
+  AEvent: class extends Logic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const theme = this.props.theme ?? 'light', go = (i) => this.props.onGo && this.props.onGo(i), net = this.props.cloud || null, load = net && net.wantEvents(), boss = !!net && net.admin;
+    /* 쓰던 내용은 held에 두어 기기나 계정에 저장되지 않게 한다 */
+    const { tab = 0, held: w, err = '', busy = false, del = 0 } = this.state, write = boss && !!w, top = () => { const b = document.querySelector('.page:not([hidden]) .scroll'); if (b) b.scrollTop = 0; };
+    const open = (held) => { this.setState({ held, err: '', del: 0 }); top(); }, put = (x) => this.setState({ held: { ...w, ...x }, err: '', del: 0 });
+    const chip = (name, on, pick) => ({ name, on, pick, bg: on ? 'var(--acc)' : 'var(--off)', ink: on ? '#FFFFFF' : 'var(--ink)' });
+    const groups = ['진행 중', '예정', '끝난 이벤트'].map((name, step) => ({ name, rows: ruled(eventsBy(net, step).filter((r) => !tab || r.k === tab - 1)).map((r) => ({ ...r, edit: () => open({ id: r.id, k: r.k, title: r.title, url: r.url, from: r.from, to: r.to }) })) })).filter((g) => g.rows.length);
+    const lack = !write ? '' : !cafe(w.url) ? w.url ? '네이버 카페 글 주소가 아니에요.' : '카페 글 주소를 붙여넣어 주세요.' : !w.title.trim() ? '제목을 적어 주세요.' : !w.from ? '시작일을 골라 주세요.' : w.to && w.to < w.from ? '종료일이 시작일보다 빨라요.' : '';
+    const run = async (job) => { if (this.state.busy) return; this.setState({ busy: true, err: '' }); try { await job(); this.setState({ busy: false, held: null, del: 0 }); top(); } catch (e) { this.setState({ busy: false, err: e && e.code === 'permission-denied' ? '저장 권한이 없어요. 파이어베이스 규칙을 확인해 주세요.' : why(e) }); } };
+    return { theme, boss, isList: !write, isWrite: write, back: () => go(-1), inner: () => open(null), toWrite: () => open({ k: tab ? tab - 1 : 0, title: '', url: '', from: today(), to: '' }),
+      tabs: ['전체', ...KINDS.map((k) => k[0])].map((name, i) => chip(name, i === tab, () => this.setState({ tab: i }))), groups, none: !groups.length, note: eventNote(load, '아직 올라온 이벤트가 없어요.'),
+      kinds: KINDS.map(([name], i) => chip(name, write && i === w.k, () => put({ k: i }))), w: { ...w, head: write && w.id ? '이벤트 고치기' : '이벤트 올리기' }, old: write && !!w.id,
+      /* 카페 앱의 공유 글은 제목과 주소가 붙어 있어서 나눠 담는다 */
+      typeUrl: (e) => { const v = e.target.value.trim(), m = v.match(/https?:\/\/\S+/), name = m ? v.replace(m[0], '').replace(/\s*:\s*네이버\s*카페\s*$/, '').trim().slice(0, 40) : ''; put({ url: m ? m[0].replace(/^http:/, 'https:') : v, title: w.title || name }); },
+      typeTitle: (e) => put({ title: e.target.value }), typeFrom: (e) => put({ from: e.target.value }), typeTo: (e) => put({ to: e.target.value }),
+      need: err || lack, needShow: err || lack ? 'block' : 'none', needInk: err ? '#D92B2B' : 'var(--sub)', off: !!lack || busy, goBg: lack || busy ? 'var(--off)' : 'var(--acc)', goInk: lack || busy ? 'var(--sub)' : '#FFFFFF', goText: busy ? '저장하는 중' : write && w.id ? '고친 내용 저장' : '올리기',
+      submit: () => { if (!lack) run(() => net.postEvent({ ...w, title: w.title.trim() })); }, removeText: del ? '정말 지울까요?' : '지우기', remove: () => del ? run(() => net.dropEvent(w.id)) : this.setState({ del: 1 }) };
+  }
+  },
   /* 홈 */
   AHome: class extends Logic {
   constructor(props) { super(props); this.state = { done: [0, 1], stage: '512' }; }
@@ -876,11 +957,14 @@ Object.assign(SCREENS, {
     const d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-');
     const done = this.state.day && this.state.day !== today ? [] : this.state.done;
     const data = [['수련 동굴 5회', '경험치 스크롤 켜기'], ['4자사 돌리기', '골드 스크롤, 신속 원콤 나는 곳'], ['시공의 균열 3회', '강화 큐브 스크롤 켜기'], ['18자사 돌리기', '장비 스크롤, 전광석화 원콤 나는 곳'], ['신수 교감 5회', '첫 회 무료, 총 1,000 다이아'], ['길드 지원 상자 받기', '길드 상점 오늘의 상품, 무료']];
+    /* 홈에는 진행 중과 예정만 세 개까지 */
+    const net = this.props.cloud || null, load = net && net.wantEvents(), coming = [...eventsBy(net, 0), ...eventsBy(net, 1)], events = ruled(coming.slice(0, 3));
     return { theme, showNav, light: theme === 'light', dark: theme === 'dark',
+      events, evNone: !events.length, evNote: eventNote(load, '지금 진행 중인 이벤트가 없어요.'), evMore: coming.length > 3 ? '전체 보기 ' + coming.length : '전체 보기', toEvents: () => go(15),
       nextLabel: found < 0 ? '마지막 승급' : '다음 승급', next: tier[0], nextSize: tier[0].length > 5 ? '24px' : '28px', unlock: tier[2] || '25단계 중 ' + (k + 1) + '번째', target: tier[1] + ' 스테이지', bar: Math.min(100, Math.round(my / tier[1] * 100)) + '%', sprite: (k % 5) * 25 + '% ' + Math.floor(k / 5) * 25 + '%', stage,
       typeStage: (e) => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; if (this.props.onStage) this.props.onStage(v); else this.setState({ stage: v }); },
       meShow: this.props.live && !acct ? 'none' : 'flex', meName: acct ? acct.name : '로그인', meLabel: acct && acct.me ? acct.me + ', 내 정보 보기' : '로그인', meBg: acct && acct.me ? 'var(--soft)' : 'var(--acc)', meInk: acct && acct.me ? 'var(--ink)' : '#FFFFFF', toMe: () => acct ? acct.open() : go(9),
-      toPromo: () => go(1), toOrb: () => go(3), toDiamond: () => go(5), toCraft: () => go(6), toSpirit: () => go(7), toWiki: () => go(8),
+      toPromo: () => go(1), toOrb: () => go(3), toWiki: () => go(8),
       count: done.length + '/6',
       tasks: data.map(([name, sub], i) => {
         const d = done.includes(i);
@@ -901,7 +985,7 @@ Object.assign(SCREENS, {
       flip: () => this.props.onTheme ? this.props.onTheme() : this.setState({ t: dark ? 'light' : 'dark' }),
       sprite: (k % 5) * 25 + '% ' + Math.floor(k / 5) * 25 + '%', next: n < 0 ? '모두 도착' : T[k][0], mine: mine || '입력',
       groups: [
-        make('먼저 볼 것', [['전체 진로', '처음부터 끝까지 15단계', 12, 'M6 21V4h11l-2 4 2 4H6'], ['다이아 순서', '다이아 먼저 쓸 곳 7단계', 5, 'M7 4h10l4 6-9 11L3 10zM3 10h18'], ['제작 순서', '신화 무기와 신화 악세', 6, 'M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500']]),
+        make('먼저 볼 것', [['이벤트', '이벤트, 용의 협곡, 시즌 스킬', 15, 'M4 6h16v14H4zM4 10.500h16M8 3.500v4M16 3.500v4'], ['전체 진로', '처음부터 끝까지 15단계', 12, 'M6 21V4h11l-2 4 2 4H6'], ['다이아 순서', '다이아 먼저 쓸 곳 7단계', 5, 'M7 4h10l4 6-9 11L3 10zM3 10h18'], ['제작 순서', '신화 무기와 신화 악세', 6, 'M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500']]),
         make('도구', [['스킬 세팅', '승급별 세팅과 별점 보기', 9, 'M4 4h7v7H4zM14 4h6v7h-6zM4 14h7v6H4zM14 14h6v6h-6z'], ['블랙 오브 계산기', '바꾸면 이득인지 비교', 3, 'M12 4a8 8 0 1 0 .01 0M8.500 11a4 4 0 0 1 3-2.600']]),
         make('도감', [['승급', '25단계 적정 스테이지', 1, 'M5 13l7-7 7 7M5 19l7-7 7 7'], ['스킬', '46개 속성, 등급별 보기', 2, 'M20 4l-9 9M20 4h-5M20 4v5M7 13l4 4M4 20l4-4'], ['정령', '12마리와 정령 스킬', 7, 'M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0C7 11 8.500 10 9 8c1 .5 1.800 1.500 2 2.500 1.300-2 1.500-4.500 1-7.500z'], ['소울 웨폰', '91개 그림과 제작 비용', 10, 'M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z'], ['사역마와 비스트', '해금 승급과 등반 조합', 11, 'M12 12c-3 0-5.500 3-5.500 5.500 0 3 3 2 5.500 2s5.500 1 5.500-2C17.500 15 15 12 12 12zM5.500 9v1M10 5v2M14 5v2M18.500 9v1'], ['모험', '콘텐츠별 추천 스크롤', 13, 'M9 4L3 6.500v13L9 17l6 2.500 6-2.500V4l-6 2.500zM9 4v13M15 6.500v13']]),
         make('도움말', [['공략 찾기', '자사, 강화, 스탯 팁 20개', 8, 'M11 4.500a6.500 6.500 0 1 0 .01 0M16 16l4.500 4.500'], ['FAQ', '골드 12배, 스크롤 쓰는 법', 14, 'M12 3a9 9 0 1 0 .01 0M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17v.01']])] };

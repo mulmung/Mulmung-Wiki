@@ -58,6 +58,20 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'by', 'sum', 'n', 'at'])) || voted(id + '_' + me()));
       allow delete: if inn() && (resource.data.uid == me() || admin());
     }
+    // 이벤트: 누구나 보고, 관리자만 올리고 고치고 지운다. 카페 글 주소만 받는다
+    function day(x) { return x is string && x.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'); }
+    function event(d) {
+      return d.keys().hasOnly(['k', 'title', 'url', 'from', 'to', 'at']) && whole(d.k, 0, 2)
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 40
+        && d.url is string && d.url.size() <= 500 && d.url.matches('https://((m[.])?cafe[.]naver[.]com|naver[.]me)/[^ ]+')
+        && day(d.from) && (d.to == '' || (day(d.to) && d.to >= d.from)) && d.at == request.time;
+    }
+    match /events/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create, update: if admin() && event(request.resource.data);
+      allow delete: if admin();
+    }
     // 별점: 한 사람이 한 세팅에 하나. 합계와 함께 바꿔야 한다
     function tally(s, diff) { return getAfter(at('settings', s)).data.sum - get(at('settings', s)).data.sum == diff; }
     match /votes/{id} {
