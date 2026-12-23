@@ -289,7 +289,7 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 <p style="display: {{noticeShow}}; flex: none; margin: -8px 0; font-size: 14px; color: var(--sub)">지금은 내가 올린 세팅만 보여요. 다른 유저 세팅은 준비 중이에요.</p>
 <sc-if value="{{hasTop}}"><button type="button" onClick="{{top.open}}" style="display: block; flex: none; padding: 20px; border: 0; border-radius: 26px; background: linear-gradient(160deg, #14224A, #0A0F1E); color: #FFFFFF; font: inherit; line-height: 1.35; text-align: left; cursor: pointer"><span style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px"><span style="min-width: 0"><span style="display: block; font-size: 15px; color: #A9BADF">별점 1위</span><span style="display: block; font-size: 24px; font-weight: 700; line-height: 1.3; letter-spacing: -0.04em">{{top.title}}</span><span style="display: block; font-size: 15px; color: #A9BADF">{{top.by}}</span></span><span style="flex: none; text-align: right"><span style="display: flex; align-items: center; gap: 5px; font-size: 24px; font-weight: 700"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#FFC53D"><path d="M12 2.600l2.900 5.900 6.500.950-4.700 4.600 1.100 6.450L12 17.450 6.200 20.500l1.100-6.450-4.700-4.600 6.500-.950z"></path></svg>{{top.avg}}</span><span style="display: block; font-size: 14px; color: #A9BADF">{{top.votes}}</span></span></span><span style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 16px"><sc-for list="{{top.skills}}" as="s"><span class="sk" role="img" aria-label="{{s.name}}" style="aspect-ratio: 1; border-radius: 13px; background-position: {{s.at}}"></span></sc-for></span></button></sc-if>
 <section aria-label="세팅 목록" style="flex: none; margin-top: -10px; display: flex; flex-direction: column"><sc-for list="{{rows}}" as="r"><button type="button" onClick="{{r.open}}" style="padding: 16px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer"><span style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px"><span style="min-width: 0"><span style="display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.02em">{{r.title}}</span><span style="display: block; font-size: 14px; color: var(--sub)">{{r.tier}}, {{r.by}}</span></span><span style="flex: none; text-align: right"><span style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 17px; font-weight: 700"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="{{r.star}}"><path d="M12 2.600l2.900 5.900 6.500.950-4.700 4.600 1.100 6.450L12 17.450 6.200 20.500l1.100-6.450-4.700-4.600 6.500-.950z"></path></svg>{{r.avg}}</span><span style="display: block; font-size: 14px; color: var(--sub)">{{r.votes}}</span></span></span><span style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin-top: 10px"><sc-for list="{{r.skills}}" as="s"><span class="sk" aria-hidden="true" style="aspect-ratio: 1; border-radius: 8px; background-position: {{s.at}}"></span></sc-for></span></button></sc-for></section>
-<sc-if value="{{none}}"><p style="margin: 0; padding: 22px 20px; border-radius: 22px; background: var(--soft); color: var(--sub)">{{noneText}}</p></sc-if></sc-if><sc-if value="{{isMine}}"><section aria-label="내 세팅" style="flex: none; margin-top: -10px; display: flex; flex-direction: column"><sc-for list="{{places}}" as="p"><button type="button" onClick="{{p.open}}" style="min-height: 72px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer"><span style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="min-width: 0"><span style="display: block; font-size: 14px; color: var(--sub)">{{p.place}}</span><span style="display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: {{p.ink}}">{{p.title}}</span></span><span style="flex: none; font-size: 15px; font-weight: 600; color: var(--blue)">{{p.act}}</span></span><span style="display: {{p.show}}; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin-top: 10px"><sc-for list="{{p.skills}}" as="s"><span class="sk" aria-hidden="true" style="aspect-ratio: 1; border-radius: 8px; background-position: {{s.at}}"></span></sc-for></span></button></sc-for></section></sc-if>
+<sc-if value="{{none}}"><p style="margin: 0; padding: 22px 20px; border-radius: 22px; background: var(--soft); color: var(--sub)">{{noneText}}</p></sc-if></sc-if><sc-if value="{{isMine}}"><div style="flex: none; display: {{acctShow}}; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 0 8px 0 18px; border-radius: 18px; background: var(--soft)"><span style="font-weight: 600">{{acctName}}</span><button type="button" onClick="{{acctGo}}" style="flex: none; height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer">{{acctText}}</button></div><section aria-label="내 세팅" style="flex: none; margin-top: -10px; display: flex; flex-direction: column"><sc-for list="{{places}}" as="p"><button type="button" onClick="{{p.open}}" style="min-height: 72px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer"><span style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="min-width: 0"><span style="display: block; font-size: 14px; color: var(--sub)">{{p.place}}</span><span style="display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: {{p.ink}}">{{p.title}}</span></span><span style="flex: none; font-size: 15px; font-weight: 600; color: var(--blue)">{{p.act}}</span></span><span style="display: {{p.show}}; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin-top: 10px"><sc-for list="{{p.skills}}" as="s"><span class="sk" aria-hidden="true" style="aspect-ratio: 1; border-radius: 8px; background-position: {{s.at}}"></span></sc-for></span></button></sc-for></section></sc-if>
 </div></sc-if>
 <sc-if value="{{isDetail}}"><div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 22px">
 <button type="button" aria-label="뒤로" id="view-back" onClick="{{inner}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
@@ -303,7 +303,7 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 <div style="flex: none; display: flex; flex-direction: column; gap: 10px"><button type="button" aria-disabled="{{taken}}" onClick="{{take}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: {{takeBg}}; color: {{takeInk}}; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{takeText}}</button></div>
 <sc-if value="{{others}}"><section style="flex: none; padding: 18px 12px 14px; border-radius: 26px; background: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">{{rateText}}</h2><div style="display: flex"><sc-for list="{{stars}}" as="s"><button type="button" aria-label="{{s.n}}점" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="width: 52px; height: 52px; padding: 0; border: 0; background: transparent; cursor: pointer"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="{{s.fill}}" style="display: block; margin: 0 auto"><path d="M12 2.600l2.900 5.900 6.500.950-4.700 4.600 1.100 6.450L12 17.450 6.200 20.500l1.100-6.450-4.700-4.600 6.500-.950z"></path></svg></button></sc-for></div></section>
 </sc-if>
-<sc-if value="{{d.me}}"><div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><button type="button" onClick="{{edit}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: var(--soft); color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">수정하기</button><button type="button" onClick="{{remove}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: var(--soft); color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">{{removeText}}</button></div></sc-if>
+<p role="alert" style="display: {{errShow}}; flex: none; margin: 0; text-align: center; font-weight: 600; color: #D92B2B">{{err}}</p><sc-if value="{{canDrop}}"><button type="button" onClick="{{remove}}" style="flex: none; height: 56px; padding: 0; border: 0; border-radius: 20px; background: var(--soft); color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">{{removeText}}</button></sc-if><sc-if value="{{d.me}}"><div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><button type="button" onClick="{{edit}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: var(--soft); color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">수정하기</button><button type="button" onClick="{{remove}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: var(--soft); color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">{{removeText}}</button></div></sc-if>
 </div></sc-if>
 <sc-if value="{{isWrite}}"><div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 22px">
 <button type="button" aria-label="뒤로" id="view-back" onClick="{{inner}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
@@ -327,8 +327,8 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 <sc-if value="{{pickLogin}}"><div style="display: flex; flex-direction: column; gap: 14px"><p style="margin: 0; color: var(--sub)">{{loginNote}}</p>
 <div style="padding: 4px; border-radius: 18px; background: var(--cell); display: {{waysShow}}; grid-template-columns: repeat(2, minmax(0, 1fr))"><sc-for list="{{ways}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; padding: 0; border: 0; border-radius: 14px; background: {{t.bg}}; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer">{{t.name}}</button></sc-for></div>
 <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">닉네임<input id="login-nick" type="text" maxlength="10" autocomplete="off" placeholder="게임 닉네임" value="{{nick}}" onChange="{{typeNick}}" style="width: 100%; height: 54px; box-sizing: border-box; border: 0; border-radius: 18px; padding: 0 18px; background: var(--cell); color: var(--ink); font: inherit; font-size: 17px"></label>
-<label style="display: {{pinShow}}; flex-direction: column; gap: 6px; font-weight: 600">숫자 4자리<input id="login-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" value="{{pin}}" onChange="{{typePin}}" style="width: 100%; height: 54px; box-sizing: border-box; border: 0; border-radius: 18px; padding: 0 18px; background: var(--cell); color: var(--ink); font: inherit; font-size: 17px; letter-spacing: 0.3em"></label>
-<p style="display: {{pinNote}}; margin: 0; font-size: 14px; color: var(--sub)">다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 여러 번 틀리면 잠시 잠겨요.</p>
+<label style="display: {{pinShow}}; flex-direction: column; gap: 6px; font-weight: 600">숫자 6자리<input id="login-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" value="{{pin}}" onChange="{{typePin}}" style="width: 100%; height: 54px; box-sizing: border-box; border: 0; border-radius: 18px; padding: 0 18px; background: var(--cell); color: var(--ink); font: inherit; font-size: 17px; letter-spacing: 0.3em"></label>
+<p style="display: {{pinNote}}; margin: 0; font-size: 14px; color: var(--sub)">{{pinTip}}</p><p role="alert" style="display: {{errShow}}; margin: 0; font-weight: 600; color: #D92B2B">{{err}}</p>
 <button type="button" aria-disabled="{{loginOff}}" onClick="{{login}}" style="height: 56px; padding: 0; border: 0; border-radius: 20px; background: {{loginBg}}; color: {{loginInk}}; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">{{loginText}}</button></div></sc-if>
 <sc-if value="{{pickTier}}"><div style="display: flex; flex-direction: column"><sc-for list="{{tierList}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 58px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--hair); background: transparent; color: {{t.ink}}; font: inherit; font-size: 17px; font-weight: 600; text-align: left; display: flex; align-items: center; gap: 12px; cursor: pointer"><span class="pr" aria-hidden="true" style="flex: none; display: {{t.art}}; visibility: {{t.vis}}; width: 46px; height: 46px; background-position: {{t.at}}; filter: var(--wpf)"></span><span style="flex: 1">{{t.name}}</span><span style="font-size: 15px; font-weight: 500; color: var(--sub)">{{t.note}}</span></button></sc-for></div></sc-if>
 <sc-if value="{{pickStone}}"><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><sc-for list="{{stoneList}}" as="t"><button type="button" aria-pressed="{{t.now}}" aria-label="{{t.value}}" onClick="{{t.pick}}" style="padding: 12px 0; border: 0; border-radius: 18px; background: var(--cell); box-shadow: {{t.ring}}; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; line-height: 1.3; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer"><span aria-hidden="true" style="position: relative; display: block; width: 44px; height: 44px"><svg width="44" height="44" viewBox="0 0 34 34" stroke-width="2.200" stroke-linejoin="round" style="display: block"><path d="{{t.d}}" fill="{{t.fill}}" stroke="{{t.line}}"></path></svg><span style="position: absolute; inset: 0 0 {{t.lift}} 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; line-height: 1; color: {{t.on}}">{{t.grade}}</span></span></button></sc-for></div></sc-if>
@@ -504,10 +504,10 @@ const KEY = 'mulmung-app-v1';
 let saved = {}, theme = null, stage = '';
 function pack() {
   const c = { ...saved.c };
-  for (const k in live) { const { q, i, pick, from, page, seen, sheet, nick, pin, fresh, del, tier, cat, sub, tab, held, ...rest } = live[k].state || {}; c[k] = rest; }
+  for (const k in live) { const { q, i, pick, from, page, seen, sheet, nick, pin, fresh, del, tier, cat, sub, tab, held, err, busy, ...rest } = live[k].state || {}; c[k] = rest; }
   return { theme, stage, c };
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch (e) { /* 저장을 막은 브라우저에서는 그대로 쓴다 */ } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch (e) { /* 저장을 막은 브라우저에서는 그대로 쓴다 */ } if (HOSTED) cloud.touch(); }
 
 /* 3. 화면 이동 */
 const PAGES = [['home', 'AHome'], ['promotion', 'APromo'], ['skills', 'ASkill'], ['orb', 'AOrb'], ['menu', 'AMenu'], ['diamond', 'ADiamond'], ['craft', 'ACraft'], ['spirits', 'ASpirit'], ['tips', 'AWiki'], ['loadout', 'ASetting'], ['soul', 'ASoul'], ['familiar', 'AFamiliar'], ['path', 'ACareer'], ['adventure', 'AAdventure'], ['faq', 'AFaq']];
@@ -558,7 +558,7 @@ new MutationObserver(() => draw()).observe(document.documentElement, { attribute
 
 function draw() {
   const now = top(), t = tone();
-  const props = { theme: t, showNav: false, live: true, stage, onGo: go,
+  const props = { theme: t, showNav: false, live: true, cloud: HOSTED ? cloud : null, stage, onGo: go,
     onStage: (v) => { stage = v; draw(); save(); },
     onTheme: () => { theme = tone() === 'dark' ? 'light' : 'dark'; draw(); save(); },
     themeNote: theme ? '직접 고른 화면이에요' : '기기 설정을 따라요' };
@@ -572,8 +572,140 @@ function draw() {
   $('menu').hidden = !menu;
   if (menu) patch($('menu'), render('AMenu', props));
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); else if (HOSTED) cloud.flush().catch(() => {}); });
 
+/* 4-1. 파이어베이스: 깃허브 주소에서 열었을 때만 연결한다. 아래 설정은 공개되는 식별 정보이고, 보호는 firestore.rules가 맡는다 */
+const CONFIG = { apiKey: 'AIzaSyA5REaXcZ7a8jNlZFhdHVHjA4QTsDF6cCE', authDomain: 'mulmung-wiki-app.firebaseapp.com', projectId: 'mulmung-wiki-app', appId: '1:303773153004:web:673cd87f552b03b0e1d7c9' };
+const SDK = 'https://www.gstatic.com/firebasejs/12.6.0/', SYNC = 'mulmung-app-sync';
+const NICK = /^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9_]{2,10}$/;
+const weak = (p) => /^(\d)\1+$/.test(p) || /^(\d\d)\1+$/.test(p) || /^(\d{3})\1$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);
+const WHY = { 'auth/email-already-in-use': '이미 있는 닉네임이에요. 로그인으로 들어와 주세요.', 'auth/invalid-credential': '닉네임이나 숫자가 맞지 않아요.', 'auth/wrong-password': '닉네임이나 숫자가 맞지 않아요.', 'auth/user-not-found': '닉네임이나 숫자가 맞지 않아요.', 'auth/too-many-requests': '여러 번 틀려서 잠시 잠겼어요. 조금 뒤에 다시 해주세요.' };
+const why = (e) => WHY[e && e.code] || (e && e.say) || '연결이 안 됐어요. 잠시 뒤에 다시 해주세요.';
+const say = (text) => Object.assign(new Error(text), { say: text });
+const cloud = {
+  uid: null, nick: null, admin: false, votes: {}, docs: new Map(), asked: {}, last: '', timer: 0, busy: false,
+  /* 필요할 때 한 번만 불러온다 */
+  open() {
+    return this.ready ||= (async () => {
+      const [a, b, c] = await Promise.all(['app', 'auth', 'firestore-lite'].map((n) => import(SDK + 'firebase-' + n + '.js')));
+      const app = a.initializeApp(CONFIG);
+      this.a = b; this.f = c; this.auth = b.getAuth(app); this.db = c.getFirestore(app);
+    })().catch((e) => { this.ready = null; throw e; });
+  },
+  ref(...path) { return this.f.doc(this.db, ...path); },
+  /* 앱을 열 때 지난 로그인을 이어간다 */
+  async resume() {
+    try {
+      await this.open(); await this.auth.authStateReady();
+      if (this.auth.currentUser && !this.busy) await this.enterAs(this.auth.currentUser);
+    } catch (e) { /* 연결이 없으면 로그인하지 않은 상태로 쓴다 */ }
+    draw();
+  },
+  async enter(fresh, name, pin) {
+    const nick = name.trim().normalize('NFC');
+    if (!NICK.test(nick)) throw say('닉네임은 한글, 영문, 숫자로 2~10자까지 쓸 수 있어요.');
+    if (fresh && weak(pin)) throw say('너무 쉬운 숫자예요. 다른 숫자로 정해 주세요.');
+    this.busy = true;
+    try {
+      await this.open();
+      const mail = 'n' + [...new TextEncoder().encode(nick.toLowerCase())].map((x) => x.toString(16).padStart(2, '0')).join('') + '@' + CONFIG.authDomain;
+      const { user } = await this.a[fresh ? 'createUserWithEmailAndPassword' : 'signInWithEmailAndPassword'](this.auth, mail, pin);
+      await this.enterAs(user, nick, fresh);
+    } finally { this.busy = false; }
+  },
+  async enterAs(user, nick, fresh) {
+    const { getDoc, getDocs, query, collection, where, writeBatch } = this.f;
+    let who = await getDoc(this.ref('users', user.uid));
+    if (!who.exists()) {
+      if (!nick) { await this.a.signOut(this.auth); return; }
+      const key = nick.toLowerCase(), b = writeBatch(this.db);
+      b.set(this.ref('users', user.uid), { nick, key }); b.set(this.ref('names', key), { uid: user.uid });
+      try { await b.commit(); } catch (e) {
+        if (fresh) await this.a.deleteUser(user).catch(() => {});
+        throw e.code === 'permission-denied' ? say('쓸 수 없는 닉네임이에요. 다른 이름으로 해주세요.') : e;
+      }
+      who = { data: () => ({ nick }) };
+    }
+    const [votes, admin, kept] = await Promise.all([getDocs(query(collection(this.db, 'votes'), where('uid', '==', user.uid))), getDoc(this.ref('admins', user.uid)), getDoc(this.ref('saves', user.uid))]);
+    this.votes = {}; votes.forEach((d) => { this.votes[d.data().s] = d.data().v; });
+    this.uid = user.uid; this.nick = who.data().nick; this.admin = admin.exists();
+    /* 기록 합치기: 못 올린 변경이 이 기기에 남아 있으면 이 기기 것을, 아니면 저장된 것을 쓴다 */
+    const mark = this.mark(), mine = mark.uid === this.uid;
+    if (kept.exists() && !(mine && mark.dirty)) { this.last = kept.data().data; restore(JSON.parse(this.last)); }
+    else { if (mark.uid && !mine) restore({ ...pack(), c: {} }); this.last = ''; }
+    this.mark({ uid: this.uid, dirty: false }); save(); draw();
+  },
+  mark(v) { try { if (v) localStorage.setItem(SYNC, JSON.stringify(v)); return JSON.parse(localStorage.getItem(SYNC)) || {}; } catch (e) { return {}; } },
+  /* 체크 기록과 내 세팅을 계정에 저장한다. 바뀐 것이 있을 때만 몇 초 모아서 보낸다 */
+  touch() {
+    if (!this.uid || JSON.stringify(pack()) === this.last) return;
+    this.mark({ uid: this.uid, dirty: true });
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.flush().catch(() => {}), 5000);
+  },
+  async flush() {
+    clearTimeout(this.timer);
+    const data = JSON.stringify(pack()), uid = this.uid;
+    if (!uid || data === this.last) return;
+    await this.f.setDoc(this.ref('saves', uid), { data, at: this.f.serverTimestamp() });
+    this.last = data;
+    if (JSON.stringify(pack()) === data) this.mark({ uid, dirty: false });
+  },
+  async leave() {
+    try { await this.flush(); } catch (e) { /* 못 올린 것은 표시가 남아 다음 로그인 때 올린다 */ }
+    await this.a.signOut(this.auth);
+    this.uid = this.nick = null; this.admin = false; this.votes = {}; this.last = '';
+    draw();
+  },
+  /* 모음: 보고 있는 카테고리만 불러오고 1분 동안 다시 묻지 않는다 */
+  row(id, d) {
+    return { id, uid: d.uid, by: d.by, title: d.title, memo: d.memo, c: d.c, t: d.t, at: d.at && d.at.toMillis ? d.at.toMillis() : 0, n: d.n, avg: d.n ? d.sum / d.n : 0,
+      set: d.set.map((s) => s ? [s.slice(0, -2), Number(s.slice(-1))] : null), stone: d.stone, sp: [0, 1, 2].map((i) => d.sp[i] || null), f: d.f.map((x) => x < 0 ? null : x), b: d.b < 0 ? null : d.b };
+  },
+  want(c, t) {
+    const all = !c && t < 0, k = all ? 'all' : c + '-' + t, was = this.asked[k];
+    if (was && (was.wait || Date.now() - was.time < (was.fail ? 15000 : 60000))) return was;
+    const now = this.asked[k] = { wait: true, first: !was || was.fail, time: Date.now() };
+    (async () => {
+      await this.open();
+      const { getDocs, query, collection, where, limit } = this.f;
+      const got = await getDocs(query(collection(this.db, 'settings'), all ? where('c', '==', 0) : where('k', '==', k), limit(200)));
+      for (const [id, r] of this.docs) if (r.c === c && (all || r.t === t)) this.docs.delete(id);
+      got.forEach((d) => this.docs.set(d.id, this.row(d.id, d.data())));
+    })().catch(() => { now.fail = true; }).finally(() => { now.wait = false; now.time = Date.now(); draw(); });
+    return now;
+  },
+  async post(r, id) {
+    const { collection, setDoc, updateDoc, serverTimestamp, getDoc } = this.f;
+    const body = { title: r.title, memo: r.memo, c: r.c, t: r.t, k: r.c + '-' + r.t, set: r.set.map((s) => s ? s[0] + '|' + (s[1] ? 1 : 0) : ''), stone: r.stone.map(Number), sp: r.sp.filter(Boolean), f: r.f.map((x) => x ?? -1), b: r.b ?? -1 };
+    const ref = id ? this.ref('settings', id) : this.f.doc(collection(this.db, 'settings'));
+    if (id) await updateDoc(ref, body); else await setDoc(ref, { ...body, uid: this.uid, by: this.nick, sum: 0, n: 0, at: serverTimestamp() });
+    const now = await getDoc(ref); this.docs.set(ref.id, this.row(ref.id, now.data()));
+  },
+  async drop(id) { await this.f.deleteDoc(this.ref('settings', id)); this.docs.delete(id); },
+  /* 별점은 표와 합계를 한 번에 바꾼다. 둘이 맞지 않으면 규칙이 막는다 */
+  async vote(id, v) {
+    const s = this.ref('settings', id), mine = this.ref('votes', id + '_' + this.uid);
+    const next = await this.f.runTransaction(this.db, async (x) => {
+      const [now, old] = [await x.get(s), await x.get(mine)];
+      if (!now.exists()) throw say('지워진 세팅이에요.');
+      const d = now.data(), was = old.exists() ? old.data().v : 0, sum = d.sum + v - was, n = d.n + (v ? 1 : 0) - (was ? 1 : 0);
+      if (v === was) return d;
+      x.update(s, { sum, n });
+      if (v) x.set(mine, { s: id, uid: this.uid, v }); else x.delete(mine);
+      return { ...d, sum, n };
+    });
+    if (v) this.votes[id] = v; else delete this.votes[id];
+    this.docs.set(id, this.row(id, next));
+  }
+};
+const HOSTED = /\.github\.io$/.test(location.hostname);
+/* 저장된 기록으로 바꾼다. 쓰고 있던 세팅과 보고 있던 화면은 그대로 둔다 */
+function restore(next) {
+  const hold = live.ASetting && live.ASetting.state;
+  saved = next; theme = saved.theme || null; stage = saved.stage || '';
+  for (const k in live) if (k !== 'ASetting') delete live[k];
+  if (hold) live.ASetting.state = { ...hold, own: ((saved.c || {}).ASetting || {}).own };
+}
 /* 화면별 내용과 동작: 공략 글과 숫자는 여기서 고친다 */
 Object.assign(SCREENS, {
   /* 모험 */
@@ -816,16 +948,17 @@ Object.assign(SCREENS, {
     const demo = [['예시 세팅 A', '슬레이어 1', [0, 10], 4.8, 37, mix('0 1 2 3 4 5 6 7 8 9'), 2, [1, 0, 1], ['노아', '살라', '제피', '토드']], ['예시 세팅 B', '슬레이어 2', [0, 10], 4.5, 52, mix('1 2 3 5 6 10 11 12 13 14'), 1, [1, 1, 0], ['노아', '살라', '제피', '루가']], ['예시 세팅 C', '슬레이어 3', [0, 10], 5, 2, mix('2 3 4 6 7 11 12 14 15 16'), 0, [0, 1, 1], ['라돈', '살라', '제피', '토드']], ['예시 세팅 D', '슬레이어 4', [0, 10], 3.9, 18, mix('0 3 5 6 9 10 13 14 15 16'), 3, [0, 0, 1], ['노아', '뭄', '카트', '토드']], ['예시 세팅 E', '슬레이어 5', [0, 14], 4.7, 24, mix('0 1 4 5 7 8 9 10 11 13'), 1, [1, 1, 1], ['노아', '살라', '헤르', '아크']], ['예시 세팅 F', '슬레이어 6', [0, 9], 4.4, 31, mix('1 3 6 9 11 12 13 14 15 16'), 0, [1, 0, 0], ['로어', '살라', '제피', '토드']], ['예시 세팅 G', '슬레이어 7', [1, 0], 4.6, 21, mix('0 2 4 5 6 8 9 11 12 16'), 0, [0, 1, 1], ['노아', '살라', '제피']], ['예시 세팅 H', '슬레이어 8', [2, 0], 4.9, 64, mix('0 1 2 3 5 6 8 9 10 14'), 1, [1, 1, 0], ['노아', '살라', '제피']], ['예시 세팅 I', '슬레이어 9', [2, 0], 4.2, 15, mix('1 2 3 4 5 6 7 8 13 15'), 2, [0, 1, 0], ['노아', '살라', '제피']], ['예시 세팅 J', '슬레이어 10', [3, 0], 4.5, 12, mix('0 1 3 5 7 9 11 13 14 16'), 0, [1, 1, 1], ['노아', '살라', '제피']], ['예시 세팅 K', '슬레이어 11', [4, 0], 4.7, 33, mix('0 1 2 4 6 7 8 10 12 16'), 1, [0, 1, 0], ['노아', '살라', '제피']], ['예시 세팅 L', '슬레이어 12', [4, 1], 4.3, 19, mix('1 2 4 5 7 8 9 11 13 15'), 2, [1, 1, 0], ['노아', '살라', '제피']], ['예시 세팅 M', '슬레이어 13', [4, 2], 4.6, 27, mix('0 3 4 6 7 8 9 10 13 16'), 0, [0, 1, 1], ['노아', '살라', '제피']], ['예시 세팅 N', '슬레이어 14', [5, 0], 4.4, 16, mix('0 1 2 6 7 8 9 12 14 16'), 1, [1, 1, 0], ['노아', '살라', '제피']], ['예시 세팅 O', '슬레이어 15', [5, 1], 4.8, 22, mix('0 2 3 4 6 8 9 10 12 15'), 2, [0, 1, 0], ['노아', '살라', '제피']]].map((r, i) => ({ id: i, title: r[0], by: r[1], c: r[2][0], t: r[2][1], avg: r[3], n: r[4], set: r[5].map((x, j) => [x, j < 10 - r[6] ? 1 : 0]), stone: r[7].map((x, j) => x ? 10 + (i * 3 + j * 5) % 8 : 0), sp: r[8].slice(0, 3), f: [i % 4, (i >> 1) % 4, (i * 3) % 4], b: i % 5, memo: '여기에 올린 사람이 적은 한마디가 보여요.' }));
     /* 앱에서는 예시를 빼고 이 기기에 저장한 것만 보여준다. 저장소를 연결하면 real 부분을 바꾼다.
        예전 화면의 세팅 1, 2, 3은 state.sets에 그대로 남아 있고 보여주지는 않는다 */
-    const real = !!this.props.live, blank = { set: Array(10).fill(null), stone: [0, 0, 0], sp: [null, null, null], title: '', memo: '' };
+    const net = this.props.cloud || null, real = !!this.props.live, solo = real && !net, blank = { set: Array(10).fill(null), stone: [0, 0, 0], sp: [null, null, null], title: '', memo: '' };
     const my = Number(this.props.stage ?? 512) || 0, reached = T.reduce((a, d, i) => d[1] && d[1] <= my ? i : a, 0);
-    const { sort, votes, added, w, me, nick = '', pin = '', fresh = 0 } = this.state, sheet = this.state.sheet === undefined ? this.props.sheet : this.state.sheet, first = this.props.view ?? 'list', view = this.state.page ?? (first === 'mine' ? 'list' : first), tab = this.state.tab ?? (first === 'mine' ? 1 : 0);
+    const { sort, added, w, err = '', busy = false, nick = '', pin = '', fresh = 0 } = this.state, me = net ? net.nick : this.state.me, votes = net ? net.votes : this.state.votes, sheet = this.state.sheet === undefined ? this.props.sheet : this.state.sheet, first = this.props.view ?? 'list', view = this.state.page ?? (first === 'mine' ? 'list' : first), tab = this.state.tab ?? (first === 'mine' ? 1 : 0);
     const box = () => document.querySelector('.page:not([hidden]) .scroll');
-    const to = (page, more) => { if (view === 'list' && box()) this.y = box().scrollTop; this.setState({ page, del: 0, ...more }); if (box()) box().scrollTop = page === 'list' && !more ? this.y || 0 : 0; };
+    const to = (page, more) => { if (view === 'list' && box()) this.y = box().scrollTop; this.setState({ page, del: 0, err: '', ...more }); if (box()) box().scrollTop = page === 'list' && !more ? this.y || 0 : 0; };
     const cat = this.state.cat ?? 0, wc = w.c ?? 0, tier = this.state.tier ?? reached, sub = cat ? this.state.sub ?? 0 : tier, wt = w.t ?? (wc ? 0 : reached);
     const label = (c = 0, t) => c === 0 ? T[t][0] + ' 승급' : CATS[c][1].length ? CATS[c][0] + ', ' + CATS[c][1][t] : CATS[c][0];
     /* 내 세팅은 자리마다 하나. 승급은 한 자리, 시공과 은신처는 세부마다 한 자리 */
     const spotKey = (c = 0, t) => c + '-' + (c ? t : 0), own = this.state.own ?? (real ? {} : { '0-0': demo[1], '2-0': demo[8] });
-    const all = [...added.map((r) => ({ ...r, me: true, by: me || '나' })), ...(real ? [] : demo)].map((r) => { const v = votes[r.id], n = r.n + (v ? 1 : 0); return { ...r, n, avg: n ? (r.avg * r.n + (v || 0)) / n : 0 }; });
+    const load = net && view === 'list' && !tab ? net.want(cat, sub) : null;
+    const all = net ? [...net.docs.values()].map((r) => ({ ...r, me: r.uid === net.uid })) : [...added.map((r) => ({ ...r, me: true, by: me || '나' })), ...(real ? [] : demo)].map((r) => { const v = votes[r.id], n = r.n + (v ? 1 : 0); return { ...r, n, avg: n ? (r.avg * r.n + (v || 0)) / n : 0 }; });
     /* 평가가 적을 때 5점 하나로 1위가 되지 않도록 3.5점 다섯 표를 더해서 순위를 낸다 */
     const score = (r) => (r.avg * r.n + 17.5) / (r.n + 5);
     const spot = (n) => (D.find((d) => d[0] === n) || D[0])[4], tierAt = (i) => (i % 5) * 25 + '% ' + Math.floor(i / 5) * 25 + '%';
@@ -846,14 +979,17 @@ Object.assign(SCREENS, {
     const famOf = (r) => { const f = r.f || noFam, ok = !famLocked(r.c, r.t) && f.every((x) => x !== null); return { famName: ok ? famName(f) : '', famShow: ok ? 'grid' : 'none', famNone: ok ? 'none' : 'block', famNote: famLocked(r.c, r.t) ? '데몬메탈 승급부터 열려요' : '적지 않았어요', fam: ok ? F.map(([name, list], i) => ({ name, pick: list[f[i]][0] })) : [] }; };
     const card = (r) => ({ ...famOf(r), title: r.title, by: r.by, tier: label(r.c, r.t), avg: r.n ? r.avg.toFixed(1) : '–', votes: r.n ? r.n + '명 평가' : '평가 전', star: r.n ? '#F2A900' : 'var(--off)', memo: r.memo || '남긴 한마디가 없어요.', ...beastOf(r.c, r.t, r.b), stones: stones(r.stone), spirits: r.sp.filter(Boolean).map((name) => ({ name, full: 'block', at: spiritAt(name) })),
       skills: r.set.filter(Boolean).map(([name, a]) => ({ name, at: spot(name), mode: a ? '자동' : '수동', ink: a ? 'var(--sub)' : 'var(--blue)' })), me: !!r.me, open: () => to('detail', { seen: r.id, held: null }) });
-    const shown = all.filter((r) => (r.c ?? 0) === cat && (sub < 0 || r.t === sub)).sort((a, b) => sort ? b.id - a.id : score(b) - score(a));
+    const shown = all.filter((r) => (r.c ?? 0) === cat && (sub < 0 || r.t === sub)).sort((a, b) => sort ? net ? b.at - a.at : b.id - a.id : score(b) - score(a));
     const lead = !sort && shown.length && shown[0].n ? shown[0] : null, held = this.state.held && own[this.state.held], source = held && all.find((r) => r.id === held.id), cur = (held ? { ...held, n: source ? source.n : held.n, avg: source ? source.avg : held.avg } : all.find((r) => r.id === (this.state.seen ?? 0))) || { id: -1, t: 0, n: 0, set: [], stone: [], sp: [] }, vote = votes[cur.id] || 0;
     const put = (v, more) => this.setState({ w: { ...w, ...v }, ...more }), swap = (list, i, v) => list.map((x, j) => j === i ? v : x);
-    const ask = (f) => { if (me) f(); else { this.after = f; this.setState({ sheet: 'login', nick: '', pin: '' }); } }, ready = nick.trim().length > 1 && (real || pin.length === 4);
-    const shut = { sheet: null }, at = this.state.at || 0, slot = sheet === 'skill' ? w.set[at] : sheet === 'spirit' ? w.sp[at] : null;
+    const ask = (f) => { if (me) f(); else { this.after = f; this.setState({ sheet: 'login', nick: '', pin: '' }); } }, ready = nick.trim().length > 1 && (solo || pin.length === 6);
+    /* 서버에 다녀오는 일. 끝날 때까지 다시 누를 수 없고 실패하면 이유를 보여준다 */
+    const run = (job, done) => { if (busy) return; this.setState({ busy: true, err: '' }); job().then(() => { this.setState({ busy: false }); if (done) done(); }, (e) => this.setState({ busy: false, err: why(e) })); };
+    const shut = { sheet: null, err: '' }, at = this.state.at || 0, slot = sheet === 'skill' ? w.set[at] : sheet === 'spirit' ? w.sp[at] : null;
     const wf = w.f || noFam, wfShut = famLocked(wc, wt), wfHalf = !wfShut && wf.some((x) => x !== null) && wf.includes(null);
     const count = w.set.filter(Boolean).length, lack = [count < 10 ? '스킬 ' + (10 - count) + '개' : '', w.sp.some(Boolean) ? '' : '정령', wfHalf ? '사역마' : '', w.title.trim() ? '' : '세팅 이름'].filter(Boolean);
     const keep = () => {
+      if (net) return run(() => net.post({ title: w.title.trim(), c: wc, t: wt, set: w.set, stone: w.stone, sp: w.sp, f: wfShut ? noFam : wf, b: beastShut(wc, wt) ? null : w.b ?? null, memo: w.memo.trim() }, w.edit), () => to('list', { w: blank, sort: 1, tab: 0, cat: wc, ...(wc ? { sub: wt } : { tier: wt }) }));
       const id = w.edit ?? Math.max(99, ...added.map((r) => r.id)) + 1, r = { id, title: w.title.trim() || '이름 없는 세팅', c: wc, t: wt, avg: 0, n: 0, set: w.set, stone: w.stone, sp: w.sp, f: wfShut ? noFam : wf, b: beastShut(wc, wt) ? null : w.b ?? null, memo: w.memo.trim() };
       to('list', { added: added.some((x) => x.id === id) ? added.map((x) => x.id === id ? r : x) : [r, ...added], w: blank, sort: 1, tab: 0, cat: wc, ...(wc ? { sub: wt } : { tier: wt }) });
     };
@@ -875,22 +1011,23 @@ Object.assign(SCREENS, {
       take: () => held ? this.state.del ? drop() : this.setState({ del: 1 }) : taken ? null : now ? this.setState({ sheet: 'swap' }) : real ? bring() : ask(bring),
       askSwap: sheet === 'swap', swapPlace: places.find(([c, t]) => spotKey(c, t) === key)?.[2] || '', swapOld: now ? now.title : '', swapNew: cur.title, swapYes: () => real || me ? bring() : ask(bring),
       sortName: sort ? '최신순' : '별점순', flipSort: () => this.setState({ sort: sort ? 0 : 1 }),
-      hasTop: !!lead, top: lead ? card(lead) : { skills: [] }, rows: shown.filter((r) => r !== lead).map(card), none: !shown.length, noneText: '아직 올라온 세팅이 없어요. 첫 세팅을 올려보세요.',
-      d: card(cur), rateText: vote ? vote + '점을 줬어요' : '이 세팅은 어땠나요?', stars: [1, 2, 3, 4, 5].map((n) => ({ n, on: n === vote, fill: n <= vote ? '#F2A900' : 'var(--hole)', pick: () => ask(() => this.setState({ votes: { ...votes, [cur.id]: n === vote ? 0 : n } })) })),
+      hasTop: !!lead, top: lead ? card(lead) : { skills: [] }, rows: shown.filter((r) => r !== lead).map(card), none: !shown.length, noneText: load && load.wait ? '불러오는 중이에요.' : load && load.fail ? '불러오지 못했어요. 인터넷 연결을 확인하고 잠시 뒤에 다시 열어 주세요.' : '아직 올라온 세팅이 없어요. 첫 세팅을 올려보세요.',
+      d: card(cur), err, errShow: err ? 'block' : 'none', canDrop: !!net && net.admin && !cur.me, acctShow: net ? 'flex' : 'none', acctName: me || '로그인하면 다른 기기에서도 이어져요', acctText: me ? '로그아웃' : '로그인', acctGo: () => me ? run(() => net.leave()) : ask(() => {}),
+      rateText: vote ? vote + '점을 줬어요' : '이 세팅은 어땠나요?', stars: [1, 2, 3, 4, 5].map((n) => ({ n, on: n === vote, fill: n <= vote ? '#F2A900' : 'var(--hole)', pick: () => ask(() => net ? run(() => net.vote(cur.id, n === net.votes[cur.id] ? 0 : n)) : this.setState({ votes: { ...votes, [cur.id]: n === vote ? 0 : n } })) })),
       count, w: { head: w.edit === undefined ? '세팅 올리기' : '세팅 고치기', title: w.title, memo: w.memo, ...drops(wc, wt), ...beastOf(wc, wt, w.b), beastNone: beastShut(wc, wt) ? 'block' : 'none', beastShow: beastShut(wc, wt) ? 'none' : 'flex', beastPad: B[w.b ?? -1] ? '10px' : '18px', openBeast: () => this.setState({ sheet: 'beast' }), famName: wfShut ? '' : famName(wf), famShow: wfShut ? 'none' : 'grid', famNone: wfShut ? 'block' : 'none', famNote: '데몬메탈 승급부터 열려요',
-        fam: F.map(([name, list], i) => { const v = wf[i] === null ? '' : list[wf[i]][0]; return { name, value: v || '선택', ink: v ? 'var(--ink)' : 'var(--sub)', label: name + ' 사역마 고르기' + (v ? ', 지금 ' + v : ''), open: () => this.setState({ sheet: 'fam', at: i }) }; }), stones: stones(w.stone), blocked: lack.length > 0, need: lack.length ? lack.join(', ') + '만 더 채우면 돼요' : '', goBg: lack.length ? 'var(--off)' : 'var(--acc)', goInk: lack.length ? 'var(--sub)' : '#FFFFFF',
+        fam: F.map(([name, list], i) => { const v = wf[i] === null ? '' : list[wf[i]][0]; return { name, value: v || '선택', ink: v ? 'var(--ink)' : 'var(--sub)', label: name + ' 사역마 고르기' + (v ? ', 지금 ' + v : ''), open: () => this.setState({ sheet: 'fam', at: i }) }; }), stones: stones(w.stone), blocked: lack.length > 0 || busy, need: err || busy ? err || '올리는 중이에요.' : lack.length ? lack.join(', ') + '만 더 채우면 돼요' : '', goBg: lack.length ? 'var(--off)' : 'var(--acc)', goInk: lack.length ? 'var(--sub)' : '#FFFFFF',
         slots: w.set.map((s, i) => ({ full: s ? 'block' : 'none', empty: s ? 'none' : 'inline', at: s ? spot(s[0]) : '0% 0%', label: s ? s[0] + ', ' + (s[1] ? '자동' : '수동') : (i + 1) + '번 스킬 고르기', pick: () => this.setState({ sheet: 'skill', at: i }) })),
         spirits: w.sp.map((n, i) => ({ name: n || '+', ink: n ? 'var(--ink)' : 'var(--sub)', full: n ? 'block' : 'none', at: n ? spiritAt(n) : '0% 0%', label: n || (i + 1) + '번 정령 고르기', pick: () => this.setState({ sheet: 'spirit', at: i }) })) },
       typeTitle: (e) => put({ title: e.target.value }), typeMemo: (e) => put({ memo: e.target.value }),
       submit: () => { if (!lack.length) ask(keep); },
-      others: held ? !!source && !source.me : !cur.me, edit: () => to('write', { w: { set: cur.set, stone: cur.stone, sp: cur.sp, f: cur.f || noFam, b: cur.b ?? null, title: cur.title, memo: cur.memo || '', c: cur.c ?? 0, t: cur.t, edit: cur.id } }), removeText: this.state.del ? '정말 지울까요?' : '지우기', remove: () => this.state.del ? to('list', { added: added.filter((r) => r.id !== cur.id) }) : this.setState({ del: 1 }),
-      noticeShow: real && !tab ? 'block' : 'none', loginNote: real ? '세팅에 표시할 이름이에요. 숫자 4자리 로그인은 준비 중이라 지금은 이 기기에만 저장돼요.' : '올린 세팅과 별점이 이 닉네임에 저장돼요.', waysShow: real ? 'none' : 'grid', pinShow: real ? 'none' : 'flex', pinNote: real ? 'none' : 'block',
-      sheet: !!sheet, close: () => this.setState(shut), sheetTitle: sheet === 'swap' ? '내 세팅을 바꿀까요?' : sheet === 'login' ? real ? '닉네임' : (fresh ? '처음 시작하기' : '로그인') : sheet === 'skill' ? '스킬 고르기' : sheet === 'spirit' ? '정령 고르기' : sheet === 'beast' ? '비스트 고르기' : sheet === 'stone' ? '스킬 스톤' : sheet === 'fam' ? F[at][0] + ' 사역마' : sheet === 'cat' ? '카테고리' : CATS[view === 'write' ? wc : cat][0], hasCur: acts.length > 0, curCols: acts.length || 1, curActs: acts.map(([name, pick]) => ({ name, pick })),
-      pickLogin: sheet === 'login', nick, pin, ways: ['로그인', '처음이에요'].map((name, i) => ({ name, on: i === fresh, bg: seg(i === fresh), pick: () => this.setState({ fresh: i }) })), typeNick: (e) => this.setState({ nick: e.target.value }), typePin: (e) => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; this.setState({ pin: v }); },
-      loginOff: !ready, loginBg: ready ? 'var(--acc)' : 'var(--off)', loginInk: ready ? '#FFFFFF' : 'var(--sub)', loginText: real ? '확인' : fresh ? '시작하기' : '로그인', login: () => { if (!ready) return; const f = this.after; this.after = null; this.setState({ me: nick.trim(), pin: '', ...shut }); if (f) f(); },
-      meShow: me ? 'flex' : 'none', meName: me || '', meText: real ? '닉네임 바꾸기' : '로그아웃', meGo: () => real ? this.setState({ sheet: 'login', nick: me }) : this.setState({ me: null, votes: {} }),
+      others: held ? !!source && !source.me : !cur.me, edit: () => to('write', { w: { set: cur.set, stone: cur.stone, sp: cur.sp, f: cur.f || noFam, b: cur.b ?? null, title: cur.title, memo: cur.memo || '', c: cur.c ?? 0, t: cur.t, edit: cur.id } }), removeText: this.state.del ? '정말 지울까요?' : '지우기', remove: () => this.state.del ? net ? run(() => net.drop(cur.id), () => to('list')) : to('list', { added: added.filter((r) => r.id !== cur.id) }) : this.setState({ del: 1 }),
+      noticeShow: solo && !tab ? 'block' : 'none', loginNote: solo ? '세팅에 표시할 이름이에요. 숫자 6자리 로그인은 준비 중이라 지금은 이 기기에만 저장돼요.' : '올린 세팅과 별점이 이 닉네임에 저장돼요.', waysShow: solo ? 'none' : 'grid', pinShow: solo ? 'none' : 'flex', pinNote: solo ? 'none' : 'block', pinTip: fresh ? '숫자를 잊으면 되찾을 수 없으니 꼭 기억해 주세요. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.' : '여러 번 틀리면 잠시 잠겨요.',
+      sheet: !!sheet, close: () => this.setState(shut), sheetTitle: sheet === 'swap' ? '내 세팅을 바꿀까요?' : sheet === 'login' ? solo ? '닉네임' : (fresh ? '처음 시작하기' : '로그인') : sheet === 'skill' ? '스킬 고르기' : sheet === 'spirit' ? '정령 고르기' : sheet === 'beast' ? '비스트 고르기' : sheet === 'stone' ? '스킬 스톤' : sheet === 'fam' ? F[at][0] + ' 사역마' : sheet === 'cat' ? '카테고리' : CATS[view === 'write' ? wc : cat][0], hasCur: acts.length > 0, curCols: acts.length || 1, curActs: acts.map(([name, pick]) => ({ name, pick })),
+      pickLogin: sheet === 'login', nick, pin, ways: ['로그인', '처음이에요'].map((name, i) => ({ name, on: i === fresh, bg: seg(i === fresh), pick: () => this.setState({ fresh: i, err: '' }) })), typeNick: (e) => this.setState({ nick: e.target.value }), typePin: (e) => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; this.setState({ pin: v }); },
+      loginOff: !ready, loginBg: ready ? 'var(--acc)' : 'var(--off)', loginInk: ready ? '#FFFFFF' : 'var(--sub)', loginText: busy ? '잠시만요' : solo ? '확인' : fresh ? '시작하기' : '로그인', login: () => { if (!ready) return; const f = this.after; if (net) return run(() => net.enter(fresh, nick, pin), () => { this.after = null; this.setState({ pin: '', ...shut }); if (f) f(); }); this.after = null; this.setState({ me: nick.trim(), pin: '', ...shut }); if (f) f(); },
+      meShow: me ? 'flex' : 'none', meName: me || '', meText: solo ? '닉네임 바꾸기' : '로그아웃', meGo: () => net ? run(() => net.leave()) : solo ? this.setState({ sheet: 'login', nick: me }) : this.setState({ me: null, votes: {} }),
       pickTier: sheet === 'tier' || sheet === 'cat' || sheet === 'fam', pickSkill: sheet === 'skill', pickStone: sheet === 'stone', pickBeast: sheet === 'beast', beastList: B.map(([name, , why], i) => ({ name, why, on: i === w.b, at: i * 25 + '% 0', ink: i === w.b ? 'var(--blue)' : 'var(--ink)', pick: () => put({ b: i }, shut) })), stoneList: sheet === 'stone' ? [10, 12, 14, 16, 11, 13, 15, 17].map((code) => ({ ...stone(at, code), now: code === w.stone[at], ring: code === w.stone[at] ? 'inset 0 0 0 2px var(--blue)' : 'none', pick: () => put({ stone: swap(w.stone, at, code) }, shut) })) : [], pickSpirit: sheet === 'spirit',
-      tierList: options.map(([i, name]) => { const on = i === chosen; return { name, on, art: sheet === 'tier' && !inCat ? 'block' : 'none', at: tierAt(Math.max(0, i)), vis: i < 0 ? 'hidden' : 'visible', ink: on ? 'var(--blue)' : 'var(--ink)', note: sheet === 'fam' ? F[at][1][i][1] : writing ? '' : all.filter((r) => sheet === 'cat' ? (r.c ?? 0) === i : (r.c ?? 0) === inCat && (i < 0 || r.t === i)).length + '개',
+      tierList: options.map(([i, name]) => { const on = i === chosen; return { name, on, art: sheet === 'tier' && !inCat ? 'block' : 'none', at: tierAt(Math.max(0, i)), vis: i < 0 ? 'hidden' : 'visible', ink: on ? 'var(--blue)' : 'var(--ink)', note: sheet === 'fam' ? F[at][1][i][1] : writing || net ? '' : all.filter((r) => sheet === 'cat' ? (r.c ?? 0) === i : (r.c ?? 0) === inCat && (i < 0 || r.t === i)).length + '개',
         pick: () => sheet === 'fam' ? put({ f: swap(wf, at, i) }, shut) : sheet === 'cat' ? writing ? put(i === wc ? {} : { c: i, t: undefined }, shut) : this.setState({ cat: i, ...(i === cat ? {} : { sub: 0 }), ...shut }) : writing ? put({ t: i }, shut) : this.setState({ ...(cat ? { sub: i } : { tier: i }), ...shut }) }; }),
       skillList: D.filter((d) => !w.set.some((s) => s && s[0] === d[0])).map((d) => ({ name: d[0], at: d[4], pick: () => put({ set: swap(w.set, at, [d[0], 1]) }, shut) })), spiritList: S.filter((n) => !w.sp.includes(n)).map((name) => ({ name, at: spiritAt(name), pick: () => put({ sp: swap(w.sp, at, name) }, shut) })) };
   }
@@ -1118,6 +1255,7 @@ function start(kept) {
   trail = [fromHash()];
   $('pages').innerHTML = PAGES.map((p, i) => (i === 4 ? '' : `<div id="s${i}" class="page" hidden></div>`)).join('');
   draw();
+  if (HOSTED) cloud.resume();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(pack);

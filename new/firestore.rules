@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function inn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function at(name, id) { return /databases/$(database)/documents/$(name)/$(id); }
+    function admin() { return inn() && exists(at('admins', me())); }
+
+    // 닉네임은 한 사람만. users와 names를 함께 만들어야 하고 나중에 바꿀 수 없다
+    match /users/{uid} {
+      allow get: if inn() && uid == me();
+      allow create: if inn() && uid == me() && request.resource.data.keys().hasOnly(['nick', 'key'])
+        && request.resource.data.nick.matches('[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9_]{2,10}')
+        && request.resource.data.key == request.resource.data.nick.lower()
+        && getAfter(at('names', request.resource.data.key)).data.uid == me();
+    }
+    match /names/{key} {
+      allow create: if inn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me()
+        && getAfter(at('users', me())).data.key == key;
+    }
+    // 관리자는 콘솔에서만 정한다
+    match /admins/{uid} { allow get: if inn() && uid == me(); }
+    // 내 기록은 나만
+    match /saves/{uid} {
+      allow get: if inn() && uid == me();
+      allow create, update: if inn() && uid == me() && request.resource.data.keys().hasOnly(['data', 'at'])
+        && request.resource.data.data is string && request.resource.data.data.size() < 60000 && request.resource.data.at == request.time;
+    }
+
+    // 스킬 세팅: 누구나 보고, 올린 사람만 고친다
+    function whole(x, low, high) { return x is int && x >= low && x <= high; }
+    function place(c, t) { return whole(c, 0, 5) && whole(t, 0, c == 0 ? 24 : c == 4 ? 2 : c == 5 ? 1 : 0); }
+    function shape(d) {
+      return d.keys().hasOnly(['uid', 'by', 'title', 'memo', 'c', 't', 'k', 'set', 'stone', 'sp', 'f', 'b', 'sum', 'n', 'at'])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 20 && d.memo is string && d.memo.size() <= 60
+        && place(d.c, d.t) && d.k == string(d.c) + '-' + string(d.t)
+        && d.set is list && d.set.size() == 10 && d.set.join(',').size() <= 200
+        && d.sp is list && d.sp.size() >= 1 && d.sp.size() <= 3 && d.sp.join(',').size() <= 30
+        && d.stone is list && d.stone.size() == 3 && whole(d.stone[0], 0, 17) && whole(d.stone[1], 0, 17) && whole(d.stone[2], 0, 17)
+        && d.f is list && d.f.size() == 3 && whole(d.f[0], -1, 3) && whole(d.f[1], -1, 3) && whole(d.f[2], -1, 3)
+        && whole(d.b, -1, 4);
+    }
+    function was(id) { return exists(at('votes', id)) ? get(at('votes', id)).data.v : 0; }
+    function will(id) { return existsAfter(at('votes', id)) ? getAfter(at('votes', id)).data.v : 0; }
+    function one(v) { return v > 0 ? 1 : 0; }
+    function voted(id) {
+      return resource.data.uid != me() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sum', 'n'])
+        && request.resource.data.sum - resource.data.sum == will(id) - was(id)
+        && request.resource.data.n - resource.data.n == one(will(id)) - one(was(id));
+    }
+    match /settings/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 200;
+      allow create: if inn() && shape(request.resource.data) && request.resource.data.uid == me()
+        && request.resource.data.by == get(at('users', me())).data.nick
+        && request.resource.data.sum == 0 && request.resource.data.n == 0 && request.resource.data.at == request.time;
+      allow update: if inn() && ((resource.data.uid == me() && shape(request.resource.data)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'by', 'sum', 'n', 'at'])) || voted(id + '_' + me()));
+      allow delete: if inn() && (resource.data.uid == me() || admin());
+    }
+    // 별점: 한 사람이 한 세팅에 하나. 합계와 함께 바꿔야 한다
+    function tally(s, diff) { return getAfter(at('settings', s)).data.sum - get(at('settings', s)).data.sum == diff; }
+    match /votes/{id} {
+      allow get: if inn() && (resource == null || resource.data.uid == me());
+      allow list: if inn() && resource.data.uid == me();
+      allow create: if inn() && request.resource.data.keys().hasOnly(['s', 'uid', 'v']) && request.resource.data.uid == me()
+        && id == request.resource.data.s + '_' + me() && whole(request.resource.data.v, 1, 5)
+        && tally(request.resource.data.s, request.resource.data.v);
+      allow update: if inn() && resource.data.uid == me() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v'])
+        && whole(request.resource.data.v, 1, 5) && tally(resource.data.s, request.resource.data.v - resource.data.v);
+      allow delete: if inn() && resource.data.uid == me() && tally(resource.data.s, 0 - resource.data.v);
+    }
+  }
+}
