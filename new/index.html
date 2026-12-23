@@ -15,7 +15,7 @@ html,body{height:100%}
 body{margin:0;background:#FFFFFF;color-scheme:light;overflow:hidden}
 body[data-tone=dark]{background:#000000;color-scheme:dark}
 #frame{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;-webkit-tap-highlight-color:transparent}
-#pages,.page,#menu{position:absolute;inset:0}
+#pages,.page,#menu,#mine{position:absolute;inset:0}
 .page{animation:come .22s ease-out}
 #nav{position:absolute;left:14px;right:14px;bottom:20px}
 .scroll::-webkit-scrollbar{display:none}
@@ -46,7 +46,7 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 </style>
 </head>
 <body>
-<main id="frame"><div id="pages"></div><div id="nav"></div><div id="menu" hidden></div></main>
+<main id="frame"><div id="pages"></div><div id="nav"></div><div id="menu" hidden></div><div id="mine" hidden></div></main>
 <!-- 모험 -->
 <template id="t-AAdventure">
 <div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
@@ -182,10 +182,36 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 <div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
 <div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
 <button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
-<div style="flex: none; display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h1 style="margin: 0; font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.04em; white-space: nowrap">업데이트 연표</h1><div style="position: relative; flex: none"><select id="history-cat" aria-label="분류 고르기" onChange="{{pick}}" style="-webkit-appearance: none; appearance: none; width: 108px; height: 44px; box-sizing: border-box; margin: 0; padding: 0 34px 0 18px; border: 1.5px solid var(--blue); border-radius: 22px; background: var(--water); color: var(--waterInk); font: inherit; font-weight: 700; cursor: pointer"><option>전체</option><option>모험</option><option>승급</option><option>장비</option><option>스킬</option><option>클래스</option><option>정령</option><option>던전</option><option>메뉴</option></select><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--waterInk)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 13px; top: 13px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg></div></div><p style="margin: 0; color: var(--sub)">언제 뭐가 생겼는지 최신순으로 봐요</p></div>
+<div style="flex: none; display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h1 style="margin: 0; font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.04em; white-space: nowrap">업데이트 연표</h1><div style="position: relative; flex: none"><select id="history-cat" data-v="{{cat}}" aria-label="분류 고르기" onChange="{{pick}}" style="-webkit-appearance: none; appearance: none; width: 108px; height: 44px; box-sizing: border-box; margin: 0; padding: 0 34px 0 18px; border: 1.5px solid var(--blue); border-radius: 22px; background: var(--water); color: var(--waterInk); font: inherit; font-weight: 700; cursor: pointer"><option>전체</option><option>모험</option><option>승급</option><option>장비</option><option>스킬</option><option>클래스</option><option>정령</option><option>던전</option><option>메뉴</option></select><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--waterInk)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 13px; top: 13px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg></div></div><p style="margin: 0; color: var(--sub)">언제 뭐가 생겼는지 최신순으로 봐요</p></div>
 <sc-for list="{{months}}" as="g"><section style="flex: none; display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--sub)">{{g.name}}</h2>
 <div style="display: flex; flex-direction: column"><sc-for list="{{g.items}}" as="m"><div style="display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 14px; align-items: start"><div aria-hidden="true" style="position: relative; align-self: stretch"><div style="display: {{m.line}}; position: absolute; left: 6px; top: 24px; bottom: -2px; width: 2px; background: var(--hole)"></div><div style="position: absolute; left: 0; top: 6px; width: 14px; height: 14px; border-radius: 7px; background: var(--acc)"></div></div><div style="padding-bottom: {{m.gap}}; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 700; line-height: 1.4; letter-spacing: -0.02em">{{m.name}}</span><span style="font-size: 14px; line-height: 1.4; color: var(--sub)">{{m.note}}</span></div><span style="padding: 4px 10px; border-radius: 9px; background: var(--water); color: var(--waterInk); font-size: 14px; font-weight: 700; line-height: 1.4">{{m.cat}}</span></div></sc-for></div></section></sc-for>
 </div>
+</div>
+</template>
+
+<!-- 콘텐츠 해금표 -->
+<template id="t-AUnlock">
+<div class="app" data-t="{{theme}}" style="position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div class="scroll" style="height: 100%; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; padding: 24px 24px 116px; display: flex; flex-direction: column; gap: 26px">
+<button type="button" aria-label="뒤로" onClick="{{back}}" style="flex: none; width: 44px; height: 44px; margin: -8px 0 -14px -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div style="flex: none; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h1 style="margin: 0; font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.04em; white-space: nowrap">콘텐츠 해금표</h1><div style="position: relative; flex: none"><select id="unlock-cat" data-v="{{cat}}" aria-label="조건 고르기" onChange="{{pick}}" style="-webkit-appearance: none; appearance: none; width: 118px; height: 44px; box-sizing: border-box; margin: 0; padding: 0 34px 0 18px; border: 1.5px solid var(--blue); border-radius: 22px; background: var(--water); color: var(--waterInk); font: inherit; font-weight: 700; cursor: pointer"><option>전체</option><option>레벨</option><option>스테이지</option><option>승급</option><option>특별</option></select><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--waterInk)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 13px; top: 13px; pointer-events: none"><path d="M6 9l6 6 6-6"></path></svg></div></div><p style="margin: 0; color: var(--sub)">언제 뭐가 열리는지 한눈에 봐요</p></div>
+<div style="flex: none; min-height: 60px; box-sizing: border-box; padding: 6px 6px 6px 10px; border-radius: 18px; background: var(--soft); display: flex; align-items: center; gap: 10px"><span class="pr" aria-hidden="true" style="flex: none; width: 44px; height: 44px; background-position: {{at}}"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; line-height: 1.35">{{tier}}</span><span style="font-size: 14px; line-height: 1.35; color: var(--sub)">{{mine}}</span></span><button type="button" onClick="{{edit}}" style="flex: none; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--blue); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{editText}}</button></div>
+<section style="flex: none; padding: 18px 20px; border-radius: 24px; background: var(--acc); color: #FFFFFF; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 15px; font-weight: 600">다음에 열려요</h2><sc-for list="{{next}}" as="n"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="min-width: 0; font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03em">{{n.name}}</span><span style="flex: none; font-size: 15px; font-weight: 600">{{n.left}}</span></div></sc-for></section>
+<sc-for list="{{groups}}" as="g"><section style="flex: none; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em">{{g.name}}</h2><sc-if value="{{g.tip}}"><span style="font-size: 14px; color: var(--sub)">{{g.tip}}</span></sc-if></div>
+<div style="display: flex; flex-direction: column"><sc-for list="{{g.items}}" as="m"><div style="display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 14px; align-items: start"><div aria-hidden="true" style="position: relative; align-self: stretch"><div style="display: {{m.line}}; position: absolute; left: 6px; top: 24px; bottom: -2px; width: 2px; background: var(--hole)"></div><div style="position: absolute; left: 0; top: 6px; width: 14px; height: 14px; box-sizing: border-box; border: 2.5px solid {{m.ring}}; border-radius: 7px; background: {{m.dot}}"></div></div><div style="padding-bottom: {{m.gap}}; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: {{m.weight}}; line-height: 1.4; letter-spacing: -0.02em; color: {{m.tone}}">{{m.name}}</span><span style="font-size: 14px; line-height: 1.4; color: var(--sub)">{{m.note}}</span></div><sc-if value="{{m.tag}}"><span style="padding: 4px 10px; border-radius: 9px; background: {{m.bg}}; color: {{m.ink}}; font-size: 14px; font-weight: 700; line-height: 1.4">{{m.tag}}</span></sc-if></div></sc-for></div></section></sc-for>
+</div>
+</div>
+</template>
+
+<!-- 내 정보 입력 창 -->
+<template id="t-AMe">
+<div class="app" data-t="{{theme}}" style="position: absolute; inset: 0; color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 16px; line-height: 1.4; word-break: keep-all">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end"><button type="button" aria-label="닫기" tabindex="-1" onClick="{{close}}" class="scrim" style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: var(--scrim); cursor: pointer"></button>
+<section role="dialog" aria-modal="true" aria-label="내 정보" class="sheet" style="position: relative; padding: 22px 24px 28px; border-radius: 32px 32px 0 0; background: var(--sheet); display: flex; flex-direction: column; gap: 18px; font-size: 16px"><header style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.04em">내 정보</h2><button type="button" id="sheet-close" aria-label="닫기" onClick="{{close}}" style="width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display: block; margin: 0 auto"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></header>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><label style="min-width: 0; display: flex; flex-direction: column; gap: 6px; font-weight: 600">레벨<input id="me-lv" type="text" inputmode="numeric" maxlength="5" placeholder="입력" value="{{dLv}}" onChange="{{typeLv}}" style="width: 100%; min-width: 0; height: 54px; box-sizing: border-box; border: 0; border-radius: 16px; padding: 0 16px; background: var(--cell); color: var(--ink); font: inherit; font-size: 20px; font-weight: 700"></label><label style="min-width: 0; display: flex; flex-direction: column; gap: 6px; font-weight: 600">스테이지<input id="me-st" type="text" inputmode="numeric" maxlength="5" placeholder="입력" value="{{dSt}}" onChange="{{typeSt}}" style="width: 100%; min-width: 0; height: 54px; box-sizing: border-box; border: 0; border-radius: 16px; padding: 0 16px; background: var(--cell); color: var(--ink); font: inherit; font-size: 20px; font-weight: 700"></label></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">지금 승급<span style="position: relative; height: 72px; box-sizing: border-box; padding: 0 16px 0 10px; border-radius: 16px; background: var(--cell); display: flex; align-items: center; gap: 12px"><span class="pr" aria-hidden="true" style="flex: none; width: 56px; height: 56px; background-position: {{dAt}}"></span><span aria-hidden="true" style="flex: 1; font-size: 20px; font-weight: 700">{{dTier}}</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg><select id="me-rank" data-v="{{dK}}" aria-label="지금 승급" onChange="{{typeTier}}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font: inherit; cursor: pointer"><option value="">승급 고르기</option><option value="0">스톤</option><option value="1">브론즈</option><option value="2">아이언</option><option value="3">실버</option><option value="4">골드</option><option value="5">미스릴</option><option value="6">오리하르콘</option><option value="7">아케이나이트</option><option value="8">아다만타이트</option><option value="9">에테르</option><option value="10">블랙미스릴</option><option value="11">데몬메탈</option><option value="12">드라고노스</option><option value="13">라그나블러드</option><option value="14">워프로스트</option><option value="15">다크녹스</option><option value="16">블루어비스</option><option value="17">인피넌트</option><option value="18">사이클로스</option><option value="19">에이션트케나인</option><option value="20">기가로크</option><option value="21">아이젠하르트</option><option value="22">다이아더스트</option><option value="23">엘든우드</option><option value="24">블리츠골드</option></select></span></label>
+<p style="margin: 0; font-size: 14px; color: var(--sub)">{{note}}</p>
+<button type="button" onClick="{{save}}" style="height: 54px; padding: 0; border: 0; border-radius: 18px; background: var(--acc); color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">저장</button></section></div>
 </div>
 </template>
 
@@ -225,14 +251,10 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 <sc-if value="{{dark}}"><img src="logo-light.png" alt="물멍위키" style="width: 84px; height: 32px; object-fit: contain; object-position: left center"></sc-if>
 <div style="display: flex; align-items: center; gap: 4px"><button type="button" id="home-me" aria-label="{{meLabel}}" onClick="{{toMe}}" style="display: {{meShow}}; align-items: center; gap: 6px; height: 40px; max-width: 120px; padding: 0 14px 0 10px; border: 0; border-radius: 22px; background: {{meBg}}; color: {{meInk}}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M12 12a4 4 0 1 0-.01 0M4.500 20.500c.8-3.600 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500"></path></svg><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{meName}}</span></button><button type="button" aria-label="공략 찾기" onClick="{{toWiki}}" style="flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display: block; margin: 0 auto"><circle cx="11" cy="11" r="6.500"></circle><path d="M16 16l4.500 4.500"></path></svg></button></div>
 </header>
-<section style="flex: none; display: flex; flex-direction: column; gap: 10px">
-<button type="button" onClick="{{toPromo}}" style="flex: none; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; display: flex; flex-direction: column; gap: 10px; cursor: pointer">
-<span style="width: 100%; display: flex; align-items: flex-end; justify-content: space-between">
-<span style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 4px"><span style="color: var(--sub)">{{nextLabel}}</span><span style="font-size: {{nextSize}}; font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; white-space: nowrap">{{next}}</span><span style="font-weight: 500; color: var(--sub)">{{unlock}}</span></span>
-<span style="flex: none; width: 116px; height: 104px; margin-right: -8px; display: flex; align-items: center; justify-content: center; background-image: var(--halo)"><span class="pr" role="img" aria-label="{{next}} 캐릭터" style="width: 104px; height: 104px; background-position: {{sprite}}"></span></span>
-</span></button>
-<div aria-hidden="true" style="height: 8px; border-radius: 4px; background: var(--off)"><div style="width: {{bar}}; height: 8px; border-radius: 4px; background: var(--acc)"></div></div>
-<div style="display: flex; align-items: center; justify-content: space-between; font-weight: 600"><label for="my-stage" style="display: flex; align-items: center; gap: 10px">내 스테이지<input id="my-stage" type="text" inputmode="numeric" maxlength="4" placeholder="입력" value="{{stage}}" onChange="{{typeStage}}" style="width: 68px; height: 40px; box-sizing: border-box; border: 0; border-radius: 13px; padding: 0 8px; background: var(--soft); color: var(--blue); font: inherit; font-size: 16px; font-weight: 700; text-align: center"></label><span style="color: var(--sub)">목표 {{target}}</span></div>
+<section aria-label="내 정보" style="flex: none; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><div style="min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="color: var(--sub)">{{label}}</span><span style="font-size: {{size}}; font-weight: 700; line-height: 1.15; letter-spacing: -0.04em; white-space: nowrap">{{tier}}</span><button type="button" onClick="{{edit}}" style="min-height: 44px; margin: -2px 0 -8px -10px; padding: 0 10px; border: 0; background: transparent; color: var(--blue); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{editText}}</button></div><span style="flex: none; width: 116px; height: 104px; margin-right: -8px; display: flex; align-items: center; justify-content: center; background-image: var(--halo)"><span class="pr" role="img" aria-label="{{tier}} 캐릭터" style="width: 104px; height: 104px; background-position: {{at}}"></span></span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><span style="padding: 12px 16px; border-radius: 18px; background: var(--soft); display: flex; flex-direction: column"><span style="font-size: 14px; color: var(--sub)">레벨</span><span style="font-size: 24px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em">{{lvText}}</span></span><span style="padding: 12px 16px; border-radius: 18px; background: var(--soft); display: flex; flex-direction: column"><span style="font-size: 14px; color: var(--sub)">스테이지</span><span style="font-size: 24px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em">{{stText}}</span></span></div>
+<button type="button" onClick="{{toPromo}}" style="min-height: 64px; padding: 8px 16px 8px 10px; border: 0; border-radius: 18px; background: var(--soft); color: var(--ink); font: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer"><span class="pr" aria-hidden="true" style="flex: none; width: 44px; height: 44px; background-position: {{nextAt}}"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 14px"><span style="font-weight: 600">{{nextText}}</span><span style="flex: none; font-weight: 600; color: var(--blue)">{{left}}</span></span><span aria-hidden="true" style="height: 6px; border-radius: 3px; background: var(--off); overflow: hidden"><span style="display: block; width: {{bar}}; height: 6px; border-radius: 3px; background: var(--acc)"></span></span></span></button>
 </section>
 <section aria-label="이벤트" style="flex: none; display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.03em">이벤트</h2><button type="button" onClick="{{toEvents}}" style="min-height: 40px; margin: -8px -8px -8px 0; padding: 0 8px; border: 0; background: transparent; color: var(--blue); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{evMore}}</button></div>
@@ -534,6 +556,7 @@ function patch(old, now) {
       o.onclick = n.onclick; o.oninput = n.oninput;
       if (o.localName === 'input' && o.value !== n.getAttribute('value')) o.value = n.getAttribute('value');
       patch(o, [...n.childNodes]);
+      if (o.localName === 'select' && o.value !== n.dataset.v) o.value = n.dataset.v;
     }
   });
   a.slice(now.length).forEach((o) => o.remove());
@@ -541,16 +564,16 @@ function patch(old, now) {
 
 /* 2. 저장: 이 기기의 브라우저에만 남는다 */
 const KEY = 'mulmung-app-v1';
-let saved = {}, theme = null, stage = '';
+let saved = {}, theme = null, stage = '', level = '', rank = '';
 function pack() {
   const c = { ...saved.c };
   for (const k in live) { const { q, i, pick, from, page, seen, sheet, nick, pin, fresh, del, tier, cat, sub, tab, held, err, busy, ...rest } = live[k].state || {}; c[k] = rest; }
-  return { theme, stage, c };
+  return { theme, stage, level, rank, c };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch (e) { /* 저장을 막은 브라우저에서는 그대로 쓴다 */ } if (HOSTED) cloud.touch(); }
 
 /* 3. 화면 이동 */
-const PAGES = [['home', 'AHome'], ['promotion', 'APromo'], ['skills', 'ASkill'], ['orb', 'AOrb'], ['menu', 'AMenu'], ['diamond', 'ADiamond'], ['craft', 'ACraft'], ['spirits', 'ASpirit'], ['tips', 'AWiki'], ['loadout', 'ASetting'], ['soul', 'ASoul'], ['familiar', 'AFamiliar'], ['path', 'ACareer'], ['adventure', 'AAdventure'], ['faq', 'AFaq'], ['events', 'AEvent'], ['history', 'AHistory']];
+const PAGES = [['home', 'AHome'], ['promotion', 'APromo'], ['skills', 'ASkill'], ['orb', 'AOrb'], ['menu', 'AMenu'], ['diamond', 'ADiamond'], ['craft', 'ACraft'], ['spirits', 'ASpirit'], ['tips', 'AWiki'], ['loadout', 'ASetting'], ['soul', 'ASoul'], ['familiar', 'AFamiliar'], ['path', 'ACareer'], ['adventure', 'AAdventure'], ['faq', 'AFaq'], ['events', 'AEvent'], ['history', 'AHistory'], ['unlock', 'AUnlock']];
 const $ = (id) => document.getElementById(id);
 let trail = [0], menu = false, opener = null;
 const fromHash = () => { const i = PAGES.findIndex(([h]) => '#' + h === location.hash); return i < 0 || i === 4 ? 0 : i; };
@@ -591,6 +614,28 @@ function closeMenu(back = true) {
 }
 addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (menu) closeMenu(); else { const b = $('sheet-close') || $('s' + top()).querySelector('#view-back'); if (b) b.click(); } });
 
+/* 내 정보: 레벨, 스테이지, 승급. 승급을 저장하지 않았으면 스테이지로 짐작한다 */
+const RANKS = [['스톤'], ['브론즈'], ['아이언'], ['실버', 80], ['골드', 110], ['미스릴', 135], ['오리하르콘', 160], ['아케이나이트', 210], ['아다만타이트', 245], ['에테르', 345], ['블랙미스릴', 460], ['데몬메탈', 549], ['드라고노스', 605], ['라그나블러드', 705], ['워프로스트', 779], ['다크녹스', 859], ['블루어비스', 955], ['인피넌트', 1025], ['사이클로스', 1119], ['에이션트케나인', 1209], ['기가로크', 1310], ['아이젠하르트', 1409], ['다이아더스트', 1495], ['엘든우드', 1585], ['블리츠골드', 1665]];
+const tierAt = (k) => (k % 5) * 25 + '% ' + Math.floor(k / 5) * 25 + '%';
+function mine() {
+  const st = Number(stage) || 0, up = RANKS.findIndex((t) => t[1] > st), sure = rank !== '', k = sure ? Number(rank) : up < 0 ? 24 : up - 1;
+  /* next는 다음 승급 번호, 마지막이면 -1 */
+  return { lv: Number(level) || 0, st, k, sure, known: sure || st > 0, next: k > 23 ? -1 : sure ? k + 1 : up };
+}
+let form = null, formFrom = null;
+function openMine() {
+  const me = mine();
+  formFrom = document.activeElement; form = { lv: level, st: stage, k: me.known ? String(me.k) : '' }; draw();
+  $('me-rank').value = form.k; $('pages').inert = $('nav').inert = true;
+  $('sheet-close').focus({ preventScroll: true });
+}
+function closeMine(keep) {
+  if (keep) { level = form.lv; stage = form.st; rank = form.k; }
+  form = null; $('mine').innerHTML = ''; $('pages').inert = $('nav').inert = false;
+  draw(); if (keep) save();
+  if (formFrom) formFrom.focus({ preventScroll: true });
+}
+
 /* 4. 테마: 직접 고르기 전에는 기기 설정을 따른다 */
 const night = matchMedia('(prefers-color-scheme: dark)');
 const tone = () => theme || document.documentElement.dataset.theme || (night.matches ? 'dark' : 'light');
@@ -610,8 +655,7 @@ function account() {
 }
 function draw() {
   const now = top(), t = tone();
-  const props = { theme: t, showNav: false, live: true, cloud: HOSTED ? cloud : null, account: HOSTED ? account() : null, stage, onGo: go,
-    onStage: (v) => { stage = v; draw(); save(); },
+  const props = { theme: t, showNav: false, live: true, cloud: HOSTED ? cloud : null, account: HOSTED ? account() : null, stage, mine: mine(), onMine: openMine, onGo: go,
     onTheme: () => { theme = tone() === 'dark' ? 'light' : 'dark'; draw(); save(); },
     themeNote: theme ? '직접 고른 화면이에요' : '기기 설정을 따라요' };
   document.body.dataset.tone = t;
@@ -623,6 +667,8 @@ function draw() {
   patch($('nav'), render('ANav', { theme: t, active: now < 5 ? now : now === 9 ? 2 : 4, onPick: go }));
   $('menu').hidden = !menu;
   if (menu) patch($('menu'), render('AMenu', props));
+  $('mine').hidden = !form;
+  if (form) patch($('mine'), render('AMe', props));
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { draw(); if (HOSTED) cloud.beat(); } else if (HOSTED) cloud.flush().catch(() => {}); });
 
@@ -743,12 +789,25 @@ const cloud = {
     })().catch(() => { now.fail = true; }).finally(() => { now.wait = false; now.time = Date.now(); draw(); });
     return now;
   },
+  /* 카테고리 옆 개수: 창을 열 때 세고 5분 동안 다시 묻지 않는다. key는 카테고리 번호거나 '카테고리-세부' */
+  sums: {},
+  sum(key) {
+    const was = this.sums[key];
+    if (was && (was.wait || Date.now() - was.time < (was.fail ? 15000 : 300000))) return was;
+    const now = this.sums[key] = { n: was ? was.n : undefined, wait: true, time: Date.now() };
+    (async () => {
+      await this.open();
+      const { getCount, query, collection, where, limit } = this.f;
+      now.n = (await getCount(query(collection(this.db, 'settings'), typeof key === 'number' ? where('c', '==', key) : where('k', '==', key), limit(200)))).data().count;
+    })().catch(() => { now.fail = true; }).finally(() => { now.wait = false; now.time = Date.now(); draw(); });
+    return now;
+  },
   async post(r, id) {
     const { collection, setDoc, updateDoc, serverTimestamp, getDoc } = this.f;
     const body = { title: r.title, memo: r.memo, c: r.c, t: r.t, k: r.c + '-' + r.t, set: r.set.map((s) => s ? s[0] + '|' + (s[1] ? 1 : 0) : ''), stone: r.stone.map(Number), sp: r.sp.filter(Boolean), f: r.f.map((x) => x ?? -1), b: r.b ?? -1 };
     const ref = id ? this.ref('settings', id) : this.f.doc(collection(this.db, 'settings'));
     if (id) await updateDoc(ref, body); else await setDoc(ref, { ...body, uid: this.uid, by: this.nick, sum: 0, n: 0, at: serverTimestamp() });
-    const now = await getDoc(ref); this.docs.set(ref.id, this.row(ref.id, now.data()));
+    const now = await getDoc(ref); this.docs.set(ref.id, this.row(ref.id, now.data())); this.sums = {};
   },
   /* 접속 표시: 화면을 보고 있는 동안 4분마다 이 브라우저의 번호로 시각만 남긴다. 누구인지는 남기지 않는다 */
   async beat() {
@@ -812,7 +871,7 @@ const cloud = {
     b.delete(this.ref('events', id)); if (pic) b.delete(this.ref('pics', id));
     await b.commit(); this.events = this.events.filter((r) => r.id !== id);
   },
-  async drop(id) { await this.f.deleteDoc(this.ref('settings', id)); this.docs.delete(id); },
+  async drop(id) { await this.f.deleteDoc(this.ref('settings', id)); this.docs.delete(id); this.sums = {}; },
   /* 별점은 표와 합계를 한 번에 바꾼다. 둘이 맞지 않으면 규칙이 막는다 */
   async vote(id, v) {
     const s = this.ref('settings', id), mine = this.ref('votes', id + '_' + this.uid);
@@ -862,7 +921,7 @@ const HOSTED = /\.github\.io$/.test(location.hostname);
 /* 저장된 기록으로 바꾼다. 쓰고 있던 세팅과 보고 있던 화면은 그대로 둔다 */
 function restore(next) {
   const hold = live.ASetting && live.ASetting.state;
-  saved = next; theme = saved.theme || null; stage = saved.stage || '';
+  saved = next; theme = saved.theme || null; stage = saved.stage || ''; level = saved.level || ''; rank = saved.rank || '';
   for (const k in live) if (k !== 'ASetting') delete live[k];
   if (hold) live.ASetting.state = { ...hold, own: ((saved.c || {}).ASetting || {}).own };
 }
@@ -1060,7 +1119,45 @@ Object.assign(SCREENS, {
       months[months.length - 1].items.push({ name, cat: kind, note: m + '.' + d + ' · ' + note });
     });
     months.forEach((g) => g.items.forEach((x, i) => { const last = i === g.items.length - 1; x.line = last ? 'none' : 'block'; x.gap = last ? '6px' : '26px'; }));
-    return { theme, back: () => go(-1), months, pick: (e) => this.setState({ cat: e.target.value }) };
+    return { theme, back: () => go(-1), cat, months, pick: (e) => this.setState({ cat: e.target.value }) };
+  }
+  },
+  /* 내 정보 입력 창 */
+  AMe: class extends Logic {
+  renderVals() {
+    const f = form, k = Number(f.k) || 0, put = (x) => { form = { ...form, ...x }; draw(); }, num = (e) => { const v = e.target.value.replace(/\D/g, '').replace(/^0+/, ''); e.target.value = v; return v; };
+    return { theme: this.props.theme ?? 'light', dLv: f.lv, dSt: f.st, dK: f.k, dTier: f.k === '' ? '승급 고르기' : RANKS[k][0], dAt: tierAt(k), close: () => closeMine(false), save: () => closeMine(true),
+      note: '저장하면 홈, 승급, 해금표에 함께 쓰여요. ' + (this.props.account && this.props.account.me ? '계정에도 저장돼서 다른 기기에서 이어져요.' : '로그인하면 다른 기기에서도 이어져요.'),
+      typeLv: (e) => put({ lv: num(e) }), typeSt: (e) => put({ st: num(e) }), typeTier: (e) => put({ k: e.target.value }) };
+  }
+  },
+  /* 콘텐츠 해금표: 조건이 바뀌면 여기 숫자를 고친다. 승급의 숫자는 25단계 중 몇 번째인지(스톤이 0) */
+  AUnlock: class extends Logic {
+  constructor(props) { super(props); this.state = { cat: '전체' }; }
+  renderVals() {
+    const cat = this.state.cat, me = this.props.mine, L = me.lv, S = me.st, K = me.k, go = (i) => this.props.onGo && this.props.onGo(i);
+    const level = [[245, '수련 동굴'], [250, '클래스'], [265, '잠자는 화염의 은신처'], [280, '시공의 균열'], [400, '훈련일지'], [500, '스킬 프리셋 확장']];
+    const stage = [[90, '외형'], [100, '정령 슬롯 1'], [200, '정령 슬롯 2'], [300, '정령 슬롯 3, 순환의 샘'], [400, '스킬 스톤, 정령 멜론']];
+    const tier = [[3, '길드 가입', '실버'], [4, '길드 생성, 성장 지식', '골드'], [5, '승급 츄리닝', '미스릴'], [9, '스킬 마스터리', '에테르'], [10, '블랙 오브', '블랙미스릴'], [11, '사역마', '데몬메탈'], [12, '잠재된 힘 각성', '드라고노스'], [13, '봉인된 신전', '라그나블러드'], [14, '비스트', '워프로스트']];
+    const special = [['동료 패시브 II', '동료 3차 전직 진입'], ['불멸 무기 각성', '마수 사냥 습득'], ['불멸 악세 각성', '워리어번 습득'], ['신화 정령 각성', '정령 12마리 모두 신화'], ['초인의 힘', '같은 단계 성장 지식 3종 클리어']];
+    const wait = [['스토리', '실버 또는 골드 승급'], ['폐쇄된 광산', '조건 확인 중'], ['순환의 숲', '조건 확인 중'], ['동료 전직', '조건 확인 중'], ['용의 협곡', '조건 확인 중']];
+    /* 열림은 파란색, 잠김은 회색. 내 정보가 없거나 직접 확인할 것은 빈 동그라미 */
+    const row = (name, note, have, tag) => { const open = have === true, shut = have === false; return { name, note, tag: open ? '열림' : shut ? tag : '', weight: shut ? 500 : 700, tone: shut ? 'var(--sub)' : 'var(--ink)', dot: open ? 'var(--acc)' : shut ? 'var(--hole)' : 'transparent', ring: open ? 'var(--acc)' : 'var(--hole)', bg: open ? 'var(--water)' : 'var(--off)', ink: open ? 'var(--waterInk)' : 'var(--sub)' }; };
+    const groups = [
+      { key: '레벨', name: '레벨로 열려요', items: level.map(([n, name]) => row(name, 'Lv.' + n, L ? L >= n : null, n - L + ' 남음')) },
+      { key: '스테이지', name: '스테이지로 열려요', items: stage.map(([n, name]) => row(name, n + ' 스테이지', S ? S >= n : null, n - S + ' 남음')) },
+      { key: '승급', name: '승급으로 열려요', tip: me.known && !me.sure ? '스테이지로 짐작했어요. 승급을 저장하면 정확해져요' : '', items: tier.map(([n, name, t]) => row(name, t + ' 승급', me.known ? K >= n : null, '잠김')) },
+      { key: '특별', name: '특별한 조건이 있어요', items: special.map(([name, note]) => row(name, note)) },
+      { key: '', name: '확인하고 있어요', items: wait.map(([name, note]) => row(name, note)) }
+    ].filter((g) => cat === '전체' || g.key === cat);
+    groups.forEach((g) => g.items.forEach((m, i) => { const last = i === g.items.length - 1; m.line = last ? 'none' : 'block'; m.gap = last ? '4px' : '22px'; }));
+    const next = [], a = me.known && tier.find(([n]) => n > K), c = S && stage.find(([n]) => n > S), b = L && level.find(([n]) => n > L);
+    if (a) next.push({ name: a[1], left: a[2] + ' 승급' });
+    if (c) next.push({ name: c[1], left: c[0] - S + ' 스테이지 남음' });
+    if (b) next.push({ name: b[1], left: b[0] - L + ' 레벨 남음' });
+    if (!next.length) next.push({ name: me.known || L ? '모두 열렸어요' : '내 정보를 입력하면 알려드려요', left: '' });
+    const has = [L ? 'Lv.' + L.toLocaleString() : '', S ? S.toLocaleString() + ' 스테이지' : ''].filter(Boolean).join(', ');
+    return { theme: this.props.theme ?? 'light', back: () => go(-1), cat, groups, next, at: tierAt(K), tier: me.known ? RANKS[K][0] : '내 정보', mine: has || '아직 입력하지 않았어요', edit: this.props.onMine, editText: me.known || L ? '수정' : '입력', pick: (e) => this.setState({ cat: e.target.value }) };
   }
   },
   /* 이벤트 */
@@ -1092,11 +1189,10 @@ Object.assign(SCREENS, {
   },
   /* 홈 */
   AHome: class extends Logic {
-  constructor(props) { super(props); this.state = { done: [0, 1], stage: '512' }; }
+  constructor(props) { super(props); this.state = { done: [] }; }
   renderVals() {
     const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
-    const acct = this.props.account, T = [['스톤'], ['브론즈'], ['아이언'], ['실버', 80, '길드 가입, 스토리 해금'], ['골드', 110, '길드 생성 해금'], ['미스릴', 135, '승급별 츄리닝 해금'], ['오리하르콘', 160], ['아케이나이트', 210], ['아다만타이트', 245], ['에테르', 345, '스킬 마스터리 해금'], ['블랙미스릴', 460, '블랙 오브 해금'], ['데몬메탈', 549, '사역마 해금'], ['드라고노스', 605, '잠재된 힘 각성 해금'], ['라그나블러드', 705, '봉인된 신전 해금'], ['워프로스트', 779, '비스트 해금'], ['다크녹스', 859], ['블루어비스', 955], ['인피넌트', 1025], ['사이클로스', 1119], ['에이션트케나인', 1209], ['기가로크', 1310], ['아이젠하르트', 1409], ['다이아더스트', 1495], ['엘든우드', 1585], ['블리츠골드', 1665]], stage = String(this.props.stage ?? this.state.stage), my = Number(stage) || 0;
-    const found = T.findIndex((t) => t[1] > my), k = found < 0 ? 24 : found, tier = T[k];
+    const acct = this.props.account, me = this.props.mine, end = me.next < 0, to = end ? 0 : RANKS[me.next][1] || 0, from = RANKS[me.k][1] || 0, gap = to - me.st, name = me.known ? RANKS[me.k][0] : '어디까지 왔나요?';
     const d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-');
     const done = this.state.day && this.state.day !== today ? [] : this.state.done;
     const data = [['수련 동굴 5회', '경험치 스크롤 켜기'], ['4자사 돌리기', '골드 스크롤, 신속 원콤 나는 곳'], ['시공의 균열 3회', '강화 큐브 스크롤 켜기'], ['18자사 돌리기', '장비 스크롤, 전광석화 원콤 나는 곳'], ['신수 교감 5회', '첫 회 무료, 총 1,000 다이아'], ['길드 지원 상자 받기', '길드 상점 오늘의 상품, 무료']];
@@ -1104,8 +1200,9 @@ Object.assign(SCREENS, {
     const net = this.props.cloud || null, load = net && net.wantEvents(), coming = [...eventsBy(net, 0), ...eventsBy(net, 1)], events = ruled(coming.slice(0, 3), net);
     return { theme, showNav, light: theme === 'light', dark: theme === 'dark',
       events, evNone: !events.length, evNote: eventNote(load, '지금 진행 중인 이벤트가 없어요.'), evMore: coming.length > 3 ? '전체 보기 ' + coming.length : '전체 보기', toEvents: () => go(15),
-      nextLabel: found < 0 ? '마지막 승급' : '다음 승급', next: tier[0], nextSize: tier[0].length > 5 ? '24px' : '28px', unlock: tier[2] || '25단계 중 ' + (k + 1) + '번째', target: tier[1] + ' 스테이지', bar: Math.min(100, Math.round(my / tier[1] * 100)) + '%', sprite: (k % 5) * 25 + '% ' + Math.floor(k / 5) * 25 + '%', stage,
-      typeStage: (e) => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; if (this.props.onStage) this.props.onStage(v); else this.setState({ stage: v }); },
+      label: !me.known ? '내 정보' : me.sure ? '내 승급' : '내 승급 (스테이지로 짐작)', tier: name, size: name.length > 5 ? '26px' : '32px', at: tierAt(me.k), lvText: me.lv ? me.lv.toLocaleString() : '–', stText: me.st ? me.st.toLocaleString() : '–', edit: this.props.onMine, editText: me.known ? '내 정보 수정' : '레벨, 스테이지, 승급 입력',
+      nextAt: tierAt(end ? 24 : me.next), nextText: end ? '마지막 승급까지 왔어요' : '다음 ' + RANKS[me.next][0], left: end ? '' : !to ? '' : !me.st ? '적정 ' + to + ' 스테이지' : gap > 0 ? gap + ' 스테이지 남음' : '도전해 볼 때예요',
+      bar: end ? '100%' : !me.st || !to ? '0%' : Math.max(0, Math.min(100, Math.round((me.st - from) / (to - from) * 100))) + '%',
       meShow: this.props.live && !acct ? 'none' : 'flex', meName: acct ? acct.name : '로그인', meLabel: acct && acct.me ? acct.me + ', 내 정보 보기' : '로그인', meBg: acct && acct.me ? 'var(--soft)' : 'var(--acc)', meInk: acct && acct.me ? 'var(--ink)' : '#FFFFFF', toMe: () => acct ? acct.open() : go(9),
       toPromo: () => go(1), toOrb: () => go(3), toWiki: () => go(8),
       count: done.length + '/6',
@@ -1121,14 +1218,14 @@ Object.assign(SCREENS, {
   renderVals() {
     const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
     const net = this.props.cloud || null, crowd = net && net.wantCrowd(), acct = this.props.account, dark = theme === 'dark', solo = showNav, T = [['스톤'], ['브론즈'], ['아이언'], ['실버', 80, '길드 가입, 스토리 해금'], ['골드', 110, '길드 생성 해금'], ['미스릴', 135, '승급별 츄리닝 해금'], ['오리하르콘', 160], ['아케이나이트', 210], ['아다만타이트', 245], ['에테르', 345, '스킬 마스터리 해금'], ['블랙미스릴', 460, '블랙 오브 해금'], ['데몬메탈', 549, '사역마 해금'], ['드라고노스', 605, '잠재된 힘 각성 해금'], ['라그나블러드', 705, '봉인된 신전 해금'], ['워프로스트', 779, '비스트 해금'], ['다크녹스', 859], ['블루어비스', 955], ['인피넌트', 1025], ['사이클로스', 1119], ['에이션트케나인', 1209], ['기가로크', 1310], ['아이젠하르트', 1409], ['다이아더스트', 1495], ['엘든우드', 1585], ['블리츠골드', 1665]];
-    const mine = String(this.props.stage ?? '512'), n = T.findIndex((t) => t[1] > (Number(mine) || 0)), k = n < 0 ? 24 : n;
+    const mine = String(this.props.stage ?? '512'), n = this.props.mine.next, k = n < 0 ? 24 : n;
     const make = (name, list) => ({ name, items: list.map(([n, note, i, d]) => ({ name: n, note, d, open: () => go(i) })) });
     return { theme, solo, dark, light: !dark, crowd: !!crowd && !(crowd.fail && crowd.all === undefined), crowdOn: crowd && crowd.on !== undefined ? crowd.on.toLocaleString() : '–', crowdAll: crowd && crowd.all !== undefined ? crowd.all.toLocaleString() : '–', ground: solo ? 'var(--bg)' : 'transparent', close: () => go(-2), toHome: () => go(0), meShow: this.props.live && !acct ? 'none' : 'flex', meName: acct ? acct.name : '로그인', meNote: acct && acct.me ? '내 세팅 보기, 로그아웃' : '다른 기기에서도 기록이 이어져요', toMe: () => acct ? acct.open() : go(9),
       track: dark ? 'var(--acc)' : '#AEB6C4', side: dark ? 'flex-end' : 'flex-start', themeNote: this.props.themeNote ?? (dark ? '어두운 화면으로 보는 중' : '밝은 화면으로 보는 중'),
       flip: () => this.props.onTheme ? this.props.onTheme() : this.setState({ t: dark ? 'light' : 'dark' }),
       sprite: (k % 5) * 25 + '% ' + Math.floor(k / 5) * 25 + '%', next: n < 0 ? '모두 도착' : T[k][0], mine: mine || '입력',
       groups: [
-        make('먼저 볼 것', [['이벤트', '이벤트, 용의 협곡, 시즌 스킬', 15, 'M4 6h16v14H4zM4 10.500h16M8 3.500v4M16 3.500v4'], ['전체 진로', '처음부터 끝까지 15단계', 12, 'M6 21V4h11l-2 4 2 4H6'], ['다이아 순서', '다이아 먼저 쓸 곳 7단계', 5, 'M7 4h10l4 6-9 11L3 10zM3 10h18'], ['제작 순서', '신화 무기와 신화 악세', 6, 'M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500']]),
+        make('먼저 볼 것', [['이벤트', '이벤트, 용의 협곡, 시즌 스킬', 15, 'M4 6h16v14H4zM4 10.500h16M8 3.500v4M16 3.500v4'], ['콘텐츠 해금표', '언제 뭐가 열리는지', 17, 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3'], ['전체 진로', '처음부터 끝까지 15단계', 12, 'M6 21V4h11l-2 4 2 4H6'], ['다이아 순서', '다이아 먼저 쓸 곳 7단계', 5, 'M7 4h10l4 6-9 11L3 10zM3 10h18'], ['제작 순서', '신화 무기와 신화 악세', 6, 'M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500']]),
         make('도구', [['스킬 세팅', '승급별 세팅과 별점 보기', 9, 'M4 4h7v7H4zM14 4h6v7h-6zM4 14h7v6H4zM14 14h6v6h-6z'], ['블랙 오브 계산기', '바꾸면 이득인지 비교', 3, 'M12 4a8 8 0 1 0 .01 0M8.500 11a4 4 0 0 1 3-2.600']]),
         make('도감', [['승급', '25단계 적정 스테이지', 1, 'M5 13l7-7 7 7M5 19l7-7 7 7'], ['스킬', '46개 속성, 등급별 보기', 2, 'M20 4l-9 9M20 4h-5M20 4v5M7 13l4 4M4 20l4-4'], ['정령', '12마리와 정령 스킬', 7, 'M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0C7 11 8.500 10 9 8c1 .5 1.800 1.500 2 2.500 1.300-2 1.500-4.500 1-7.500z'], ['소울 웨폰', '91개 그림과 제작 비용', 10, 'M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z'], ['사역마와 비스트', '해금 승급과 등반 조합', 11, 'M12 12c-3 0-5.500 3-5.500 5.500 0 3 3 2 5.500 2s5.500 1 5.500-2C17.500 15 15 12 12 12zM5.500 9v1M10 5v2M14 5v2M18.500 9v1'], ['모험', '콘텐츠별 추천 스크롤', 13, 'M9 4L3 6.500v13L9 17l6 2.500 6-2.500V4l-6 2.500zM9 4v13M15 6.500v13'], ['업데이트 연표', '언제 뭐가 생겼는지 최신순', 16, 'M12 4a8 8 0 1 0 .01 0M12 8v4.500l3 2']]),
         make('도움말', [['공략 찾기', '자사, 강화, 스탯 팁 20개', 8, 'M11 4.500a6.500 6.500 0 1 0 .01 0M16 16l4.500 4.500'], ['FAQ', '골드 12배, 스크롤 쓰는 법', 14, 'M12 3a9 9 0 1 0 .01 0M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17v.01']])] };
@@ -1173,7 +1270,7 @@ Object.assign(SCREENS, {
     const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
     /* 이름, 목표 스테이지, 새로 열리는 기능 */
     const data = [['스톤'], ['브론즈'], ['아이언'], ['실버', 80, '길드 가입, 스토리 해금'], ['골드', 110, '길드 생성 해금'], ['미스릴', 135, '승급별 츄리닝 해금'], ['오리하르콘', 160], ['아케이나이트', 210], ['아다만타이트', 245], ['에테르', 345, '스킬 마스터리 해금'], ['블랙미스릴', 460, '블랙 오브 해금'], ['데몬메탈', 549, '사역마 해금'], ['드라고노스', 605, '잠재된 힘 각성 해금'], ['라그나블러드', 705, '봉인된 신전 해금'], ['워프로스트', 779, '비스트 해금'], ['다크녹스', 859], ['블루어비스', 955], ['인피넌트', 1025], ['사이클로스', 1119], ['에이션트케나인', 1209], ['기가로크', 1310], ['아이젠하르트', 1409], ['다이아더스트', 1495], ['엘든우드', 1585], ['블리츠골드', 1665]], my = Number(this.props.stage ?? 512) || 0;
-    const found = data.findIndex((d) => d[1] > my), next = found < 0 ? 24 : found, pick = this.state.pick ?? null;
+    const found = this.props.mine.next, next = found < 0 ? 24 : found, pick = this.state.pick ?? null;
     const focus = (id) => setTimeout(() => { const el = document.getElementById(id); if (el) el.focus({ preventScroll: true }); }, 0);
     const show = (i, from) => { this.setState({ pick: i, from }); focus('sheet-close'); };
     const tier = ([name, s, unlock], i, from) => ({ name, id: 'promo-' + i, stage: s ? String(s) : '–', sub: unlock || (s ? '' : '업데이트 예정'), subShow: unlock || !s ? 'block' : 'none', note: unlock || '25단계 중 ' + (i + 1) + '번째', nextShow: i === found ? 'inline' : 'none',
@@ -1182,7 +1279,7 @@ Object.assign(SCREENS, {
     if (d && my && d[1] > my) facts.push(['남은 스테이지', String(d[1] - my)]);
     if (d && d[2]) facts.push(['새로 열리는 기능', d[2].replace(/ 해금/g, '')]);
     const hero = tier(data[next], next, 'promo-hero');
-    return { theme, showNav, hero, heroTitle: found < 0 ? '마지막 승급' : '다음 승급', heroSize: hero.name.length > 6 ? '25px' : hero.name.length > 4 ? '28px' : '34px', mine: my ? String(my) : '홈에서 입력', bar: Math.min(100, Math.round(my / data[next][1] * 100)) + '%',
+    return { theme, showNav, hero, heroTitle: found < 0 ? '마지막 승급' : '다음 승급', heroSize: hero.name.length > 6 ? '25px' : hero.name.length > 4 ? '28px' : '34px', mine: my ? String(my) : '홈에서 입력', bar: Math.min(100, Math.round(my / (data[next][1] || 80) * 100)) + '%',
       tiers: data.map((r, i) => tier(r, i)), opened: !!d, w: d ? tier(d, pick) : {}, close: () => { const from = this.state.from; this.setState({ pick: null }); focus(from); },
       rows: facts.map(([name, value], n) => ({ name, value, line: n ? '1px solid var(--hair)' : '0' })) };
   }
@@ -1202,7 +1299,7 @@ Object.assign(SCREENS, {
     /* 앱에서는 예시를 빼고 이 기기에 저장한 것만 보여준다. 저장소를 연결하면 real 부분을 바꾼다.
        예전 화면의 세팅 1, 2, 3은 state.sets에 그대로 남아 있고 보여주지는 않는다 */
     const net = this.props.cloud || null, real = !!this.props.live, solo = real && !net, boss = !!net && net.door, blank = { set: Array(10).fill(null), stone: [0, 0, 0], sp: [null, null, null], title: '', memo: '' };
-    const my = Number(this.props.stage ?? 512) || 0, reached = T.reduce((a, d, i) => d[1] && d[1] <= my ? i : a, 0);
+    const my = Number(this.props.stage ?? 512) || 0, reached = this.props.mine.sure ? this.props.mine.k : T.reduce((a, d, i) => d[1] && d[1] <= my ? i : a, 0);
     const { sort, added, w, err = '', busy = false, nick = '', pin = '', fresh = 0 } = this.state, me = net ? net.nick : this.state.me, votes = net ? net.votes : this.state.votes, sheet = this.state.sheet === undefined ? this.props.sheet : this.state.sheet, first = this.props.view ?? 'list', view = this.state.page ?? (first === 'mine' ? 'list' : first), tab = this.state.tab ?? (first === 'mine' ? 1 : 0);
     const box = () => document.querySelector('.page:not([hidden]) .scroll');
     const to = (page, more) => { if (view === 'list' && box()) this.y = box().scrollTop; this.setState({ page, del: 0, err: '', ...more }); if (box()) box().scrollTop = page === 'list' && !more ? this.y || 0 : 0; };
@@ -1254,6 +1351,7 @@ Object.assign(SCREENS, {
     /* 나란한 드롭다운 두 개. 더 고를 것이 없는 카테고리는 왼쪽 것만 넓게 보인다 */
     const drops = (c, t) => { const more = CATS[c][1].length > 0, sub = t < 0 ? '전체 승급' : CATS[c][1][t] || ''; return { dropCols: more ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)', dropA: { name: CATS[c][0], label: '카테고리 고르기, 지금 ' + CATS[c][0], show: 'flex', open: () => this.setState({ sheet: 'cat' }) }, dropB: { name: sub, label: '세부 고르기, 지금 ' + sub, show: more ? 'flex' : 'none', open: () => this.setState({ sheet: 'tier' }) } }; };
     const writing = view === 'write', inCat = writing ? wc : cat, chosen = sheet === 'fam' ? wf[at] : sheet === 'cat' ? inCat : writing ? wt : sub;
+    const many = ({ n }) => n === undefined ? '' : n > 199 ? '200개 이상' : n + '개';
     const options = sheet === 'fam' ? F[at][1].map(([name], i) => [i, name]) : sheet === 'cat' ? CATS.map((c, i) => [i, c[0]]) : (writing || inCat ? [] : [[-1, '전체 승급']]).concat(CATS[inCat][1].map((name, i) => [i, name]));
     const acts = sheet === 'beast' && B[w.b ?? -1] ? [['빼기', () => put({ b: null }, shut)]] : sheet === 'stone' && w.stone[at] ? [['빼기', () => put({ stone: swap(w.stone, at, 0) }, shut)]] : sheet === 'skill' && slot ? [[slot[1] ? '수동으로 바꾸기' : '자동으로 바꾸기', () => put({ set: swap(w.set, at, [slot[0], slot[1] ? 0 : 1]) }, shut)], ['빼기', () => put({ set: swap(w.set, at, null) }, shut)]] : sheet === 'fam' && wf[at] !== null ? [['빼기', () => put({ f: swap(wf, at, null) }, shut)]] : sheet === 'spirit' && slot ? [['빼기', () => put({ sp: swap(w.sp, at, null) }, shut)]] : [];
     return { theme, showNav, isList: view === 'list', isDetail: view === 'detail', isWrite: view === 'write', back: () => go(-1), inner: () => to('list'), toWrite: () => to('write', w.edit === undefined ? {} : { w: blank }),
@@ -1280,7 +1378,7 @@ Object.assign(SCREENS, {
       loginOff: !ready, loginBg: ready ? 'var(--acc)' : 'var(--off)', loginInk: ready ? '#FFFFFF' : 'var(--sub)', loginText: busy ? '잠시만요' : solo ? '확인' : fresh ? '시작하기' : '로그인', login: () => { if (!ready) return; const f = this.after; if (net) return run(() => boss ? net.enterBoss(nick, pin) : net.enter(fresh, nick, pin), () => { this.after = null; this.setState({ pin: '', fresh: false, ...shut }); if (f) f(); }); this.after = null; this.setState({ me: nick.trim(), pin: '', ...shut }); if (f) f(); },
       meShow: me ? 'flex' : 'none', meName: me || '', meText: solo ? '닉네임 바꾸기' : '로그아웃', meGo: () => net ? run(() => net.leave()) : solo ? this.setState({ sheet: 'login', nick: me }) : this.setState({ me: null, votes: {} }),
       pickTier: sheet === 'tier' || sheet === 'cat' || sheet === 'fam', pickSkill: sheet === 'skill', pickStone: sheet === 'stone', pickBeast: sheet === 'beast', beastList: B.map(([name, , why], i) => ({ name, why, on: i === w.b, at: i * 25 + '% 0', ink: i === w.b ? 'var(--blue)' : 'var(--ink)', pick: () => put({ b: i }, shut) })), stoneList: sheet === 'stone' ? [10, 12, 14, 16, 11, 13, 15, 17].map((code) => ({ ...stone(at, code), now: code === w.stone[at], ring: code === w.stone[at] ? 'inset 0 0 0 2px var(--blue)' : 'none', pick: () => put({ stone: swap(w.stone, at, code) }, shut) })) : [], pickSpirit: sheet === 'spirit',
-      tierList: options.map(([i, name]) => { const on = i === chosen; return { name, on, art: sheet === 'tier' && !inCat ? 'block' : 'none', at: tierAt(Math.max(0, i)), vis: i < 0 ? 'hidden' : 'visible', ink: on ? 'var(--blue)' : 'var(--ink)', note: sheet === 'fam' ? F[at][1][i][1] : writing || net ? '' : all.filter((r) => sheet === 'cat' ? (r.c ?? 0) === i : (r.c ?? 0) === inCat && (i < 0 || r.t === i)).length + '개',
+      tierList: options.map(([i, name]) => { const on = i === chosen; return { name, on, art: sheet === 'tier' && !inCat ? 'block' : 'none', at: tierAt(Math.max(0, i)), vis: i < 0 ? 'hidden' : 'visible', ink: on ? 'var(--blue)' : 'var(--ink)', note: sheet === 'fam' ? F[at][1][i][1] : writing || (sheet !== 'cat' && sheet !== 'tier') ? '' : net ? many(net.sum(sheet === 'cat' ? i : i < 0 ? inCat : inCat + '-' + i)) : all.filter((r) => sheet === 'cat' ? (r.c ?? 0) === i : (r.c ?? 0) === inCat && (i < 0 || r.t === i)).length + '개',
         pick: () => sheet === 'fam' ? put({ f: swap(wf, at, i) }, shut) : sheet === 'cat' ? writing ? put(i === wc ? {} : { c: i, t: undefined }, shut) : this.setState({ cat: i, ...(i === cat ? {} : { sub: 0 }), ...shut }) : writing ? put({ t: i }, shut) : this.setState({ ...(cat ? { sub: i } : { tier: i }), ...shut }) }; }),
       skillList: D.filter((d) => !w.set.some((s) => s && s[0] === d[0])).map((d) => ({ name: d[0], at: d[4], pick: () => put({ set: swap(w.set, at, [d[0], 1]) }, shut) })), spiritList: S.filter((n) => !w.sp.includes(n)).map((name) => ({ name, at: spiritAt(name), pick: () => put({ sp: swap(w.sp, at, name) }, shut) })) };
   }
@@ -1504,7 +1602,7 @@ Object.assign(SCREENS, {
 function start(kept) {
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
   if (kept && kept.c) saved = kept;
-  theme = saved.theme || null; stage = saved.stage || '';
+  theme = saved.theme || null; stage = saved.stage || ''; level = saved.level || ''; rank = saved.rank || '';
   trail = [fromHash()];
   $('pages').innerHTML = PAGES.map((p, i) => (i === 4 ? '' : `<div id="s${i}" class="page" hidden></div>`)).join('');
   draw();
