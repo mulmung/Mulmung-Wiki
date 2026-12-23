@@ -30,7 +30,7 @@ service cloud.firestore {
 
     // 스킬 세팅: 누구나 보고, 올린 사람만 고친다
     function whole(x, low, high) { return x is int && x >= low && x <= high; }
-    function place(c, t) { return whole(c, 0, 5) && whole(t, 0, c == 0 ? 24 : c == 4 ? 2 : c == 5 ? 1 : 0); }
+    function place(c, t) { return whole(c, 0, 5) && whole(t, 0, c == 0 ? 24 : c == 4 ? 2 : c == 5 ? 1 : c == 2 ? 4 : 0); }
     function shape(d) {
       return d.keys().hasOnly(['uid', 'by', 'title', 'memo', 'c', 't', 'k', 'set', 'stone', 'sp', 'f', 'b', 'sum', 'n', 'at'])
         && d.title is string && d.title.size() >= 1 && d.title.size() <= 20 && d.memo is string && d.memo.size() <= 60
