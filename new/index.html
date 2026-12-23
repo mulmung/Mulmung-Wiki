@@ -37,7 +37,7 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 @media (prefers-reduced-motion:reduce){.drawer,.scrim,.sheet{animation:none}}
 .wp{display:block;filter:var(--wpf);image-rendering:pixelated;background:url(souls.png) 0 0/1000% 1000%}
 .sk,.sp,.pr{display:block;image-rendering:pixelated}
-.se{display:block;border-radius:14px;image-rendering:pixelated;background-image:url(seasons.png?v=4)}
+.se{display:block;border-radius:14px;image-rendering:pixelated;background-image:url(seasons.png?v=6)}
 .sk{background-image:url(skills.png);background-size:800% 600%}
 .sp{background-image:url(spirits.png);background-size:600% 400%}
 .pr{background-image:url(tiers.png);background-size:500% 500%}
@@ -1114,6 +1114,9 @@ Object.assign(SCREENS, {
   renderVals() {
     const theme = this.props.theme ?? 'light', go = (i) => this.props.onGo && this.props.onGo(i);
     const data = [
+      { name: '신의 분노', from: '2024-12-03T12:00', to: '2024-12-16T17:00', memo: '골드 승급 이상 진입 가능', skills: [
+        ['하늘의 징벌', '바람', 4, '6초 간 일반 공격 시, 마나를 소모하여 적에게 번개 1회 시전'],
+        ['바다의 심판', '물', 5, '물 속성 스킬 3회 사용 시, 적에게 해신의 창 1개 시전, 사용할 때마다 1개씩 추가']] },
       { name: '강철 폭풍', from: '2024-10-02T12:00', to: '2024-10-21T17:00', memo: '골드 승급 이상 진입 가능', skills: [
         ['질풍', '바람', 2, '전투 돌입 후, 바람 속성 스킬을 5회 사용할 때마다 바람 속성 스킬 데미지 증가'],
         ['파쇄', '땅', 3, '빙결 또는 기절 상태의 적 공격 시, 데미지 증가']] },
@@ -1139,6 +1142,10 @@ Object.assign(SCREENS, {
   renderVals() {
     const theme = this.props.theme ?? 'light', go = (i) => this.props.onGo && this.props.onGo(i), cat = this.state.cat, months = [];
     const data = [
+      ['24.12.03', '스킬', '시즌 스킬: 신의 분노', '하늘의 징벌, 바다의 심판'],
+      ['24.12.03', '모험', '긴급 의뢰', '40 스테이지 클리어 이후'],
+      ['24.11.14', '던전', '시공의 균열: 탐욕의 지배자', '11월 18일부터 등장'],
+      ['24.11.14', '메뉴', '스킬 소환권, 클래스 소환권', '다이아몬드보다 먼저 소모'],
       ['24.10.24', '스킬', '사역마', '데몬메탈 승급 이후 진입'],
       ['24.10.24', '스킬', '사역마 융합', '성급 강화'],
       ['24.10.24', '스킬', '영혼의 성소', '영혼 구슬 수확'],
@@ -1234,7 +1241,7 @@ Object.assign(SCREENS, {
   renderVals() {
     const cat = this.state.cat, me = this.props.mine, L = me.lv, S = me.st, K = me.k, go = (i) => this.props.onGo && this.props.onGo(i);
     const level = [[245, '수련 동굴'], [250, '클래스'], [265, '잠자는 화염의 은신처'], [280, '시공의 균열'], [400, '훈련일지'], [500, '스킬 프리셋 확장']];
-    const stage = [[90, '외형'], [100, '정령 슬롯 1'], [200, '정령 슬롯 2'], [300, '정령 슬롯 3, 순환의 샘'], [400, '스킬 스톤, 정령 멜론']];
+    const stage = [[40, '긴급 의뢰'], [90, '외형'], [100, '정령 슬롯 1'], [200, '정령 슬롯 2'], [300, '정령 슬롯 3, 순환의 샘'], [400, '스킬 스톤, 정령 멜론']];
     const tier = [[3, '길드 가입', '실버'], [4, '길드 생성, 성장 지식', '골드'], [5, '승급 츄리닝', '미스릴'], [9, '스킬 마스터리', '에테르'], [10, '블랙 오브', '블랙미스릴'], [11, '사역마', '데몬메탈'], [12, '잠재된 힘 각성', '드라고노스'], [13, '봉인된 신전', '라그나블러드'], [14, '비스트', '워프로스트']];
     const special = [['동료 패시브 II', '동료 3차 전직 진입'], ['불멸 무기 각성', '마수 사냥 습득'], ['불멸 악세 각성', '워리어번 습득'], ['신화 정령 각성', '정령 12마리 모두 신화'], ['초인의 힘', '같은 단계 성장 지식 3종 클리어'], ['기억의 나무', '시드 획득(테라 6회 각성)'], ['영혼의 성소', '5성 이상 사역마 1마리 이상 보유'], ['마력의 제단', '사역마 6마리 성급 총합 30 이상']];
     const wait = [['스토리', '실버 또는 골드 승급'], ['폐쇄된 광산', '조건 확인 중'], ['순환의 숲', '조건 확인 중'], ['동료 전직', '조건 확인 중'], ['용의 협곡', '조건 확인 중']];
