@@ -242,6 +242,7 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 <section role="dialog" aria-modal="true" aria-label="전체 메뉴" class="drawer" style="position: absolute; top: 10px; bottom: 10px; right: 10px; left: auto; width: min(284px, calc(100% - 54px)); border-radius: 28px; overflow: hidden; background: var(--glass); -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%); box-shadow: var(--navRim); display: flex; flex-direction: column">
 <header style="flex: none; padding: 14px 12px 8px 18px; display: flex; align-items: center; justify-content: space-between"><span style="display: flex; flex-direction: column; gap: 3px"><sc-if value="{{light}}"><img src="logo-dark.png" alt="물멍위키" style="width: 74px; height: 28px; object-fit: contain; object-position: left center"></sc-if><sc-if value="{{dark}}"><img src="logo-light.png" alt="물멍위키" style="width: 74px; height: 28px; object-fit: contain; object-position: left center"></sc-if><span style="font-size: 13px; color: var(--sub)">슬레이어 키우기 가이드</span></span><button type="button" id="menu-close" aria-label="메뉴 닫기" onClick="{{close}}" style="width: 40px; height: 40px; padding: 0; border: 0; border-radius: 20px; background: var(--tile); color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" style="display: block; margin: 0 auto"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></header>
 <div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 4px 8px 12px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{crowd}}"><div style="flex: none; margin-bottom: -6px; height: 40px; border-radius: 20px; background: var(--tile); display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; font-size: 13px; color: var(--sub)"><span style="display: flex; align-items: center; justify-content: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #2FBF71"></span>접속 중<b style="font-size: 15px; color: var(--ink)">{{crowdOn}}</b></span><span aria-hidden="true" style="height: 16px; background: var(--hair)"></span><span style="display: flex; align-items: center; justify-content: center; gap: 6px">가입자<b style="font-size: 15px; color: var(--ink)">{{crowdAll}}</b></span></div></sc-if>
 <button type="button" id="menu-me" onClick="{{toMe}}" style="display: {{meShow}}; flex: none; min-height: 56px; padding: 6px 14px 6px 10px; border: 0; border-radius: 18px; background: var(--tile); color: var(--ink); font: inherit; text-align: left; align-items: center; gap: 12px; cursor: pointer"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: var(--acc); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12a4 4 0 1 0-.01 0M4.500 20.500c.8-3.600 3.800-5.500 7.500-5.500s6.700 1.900 7.500 5.500"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; line-height: 1.35">{{meName}}</span><span style="font-size: 13px; line-height: 1.35; color: var(--sub)">{{meNote}}</span></span></button>
 <sc-for list="{{groups}}" as="g"><div style="flex: none; display: flex; flex-direction: column"><h2 style="margin: 0 0 4px 10px; font-size: 13px; font-weight: 600; color: var(--sub)">{{g.name}}</h2><sc-for list="{{g.items}}" as="m"><button type="button" onClick="{{m.open}}" style="min-height: 48px; padding: 4px 10px; border: 0; border-radius: 16px; background: transparent; color: var(--ink); font: inherit; text-align: left; display: flex; align-items: center; gap: 12px; cursor: pointer"><span style="flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--tile); color: var(--blue); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.d}}"></path></svg></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em">{{m.name}}</span><span style="font-size: 13px; line-height: 1.35; color: var(--sub)">{{m.note}}</span></span></button></sc-for></div></sc-for>
 </div>
@@ -611,11 +612,11 @@ function draw() {
   $('menu').hidden = !menu;
   if (menu) patch($('menu'), render('AMenu', props));
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); else if (HOSTED) cloud.flush().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { draw(); if (HOSTED) cloud.beat(); } else if (HOSTED) cloud.flush().catch(() => {}); });
 
 /* 4-1. 파이어베이스: 깃허브 주소에서 열었을 때만 연결한다. 아래 설정은 공개되는 식별 정보이고, 보호는 firestore.rules가 맡는다 */
 const CONFIG = { apiKey: 'AIzaSyA5REaXcZ7a8jNlZFhdHVHjA4QTsDF6cCE', authDomain: 'mulmung-wiki-app.firebaseapp.com', projectId: 'mulmung-wiki-app', appId: '1:303773153004:web:673cd87f552b03b0e1d7c9' };
-const SDK = 'https://www.gstatic.com/firebasejs/12.6.0/', SYNC = 'mulmung-app-sync';
+const SDK = 'https://www.gstatic.com/firebasejs/12.6.0/', SYNC = 'mulmung-app-sync', SEEN = 'mulmung-app-seen';
 const NICK = /^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9_]{2,10}$/;
 const weak = (p) => /^(\d)\1+$/.test(p) || /^(\d\d)\1+$/.test(p) || /^(\d{3})\1$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);
 const WHY = { 'auth/email-already-in-use': '이미 있는 닉네임이에요. 로그인으로 들어와 주세요.', 'auth/invalid-credential': '닉네임이나 숫자가 맞지 않아요.', 'auth/wrong-password': '닉네임이나 숫자가 맞지 않아요.', 'auth/user-not-found': '닉네임이나 숫자가 맞지 않아요.', 'auth/too-many-requests': '여러 번 틀려서 잠시 잠겼어요. 조금 뒤에 다시 해주세요.' };
@@ -669,9 +670,14 @@ const cloud = {
     let who = await getDoc(this.ref('users', user.uid));
     if (!who.exists()) {
       if (!nick) { await this.a.signOut(this.auth); return; }
-      const key = nick.toLowerCase(), b = writeBatch(this.db);
-      b.set(this.ref('users', user.uid), { nick, key }); b.set(this.ref('names', key), { uid: user.uid });
-      try { await b.commit(); } catch (e) {
+      const key = nick.toLowerCase(), join = (tally) => {
+        const b = writeBatch(this.db);
+        b.set(this.ref('users', user.uid), { nick, key }); b.set(this.ref('names', key), { uid: user.uid });
+        if (tally) b.set(this.ref('stats', 'users'), { n: this.f.increment(1) }, { merge: true });
+        return b.commit();
+      };
+      /* 가입자 수를 못 올리더라도 가입은 되게 한다 */
+      try { await join(true).catch((e) => { if (e.code !== 'permission-denied') throw e; return join(false); }); } catch (e) {
         if (fresh) await this.a.deleteUser(user).catch(() => {});
         throw e.code === 'permission-denied' ? say('쓸 수 없는 닉네임이에요. 다른 이름으로 해주세요.') : e;
       }
@@ -731,6 +737,29 @@ const cloud = {
     const ref = id ? this.ref('settings', id) : this.f.doc(collection(this.db, 'settings'));
     if (id) await updateDoc(ref, body); else await setDoc(ref, { ...body, uid: this.uid, by: this.nick, sum: 0, n: 0, at: serverTimestamp() });
     const now = await getDoc(ref); this.docs.set(ref.id, this.row(ref.id, now.data()));
+  },
+  /* 접속 표시: 화면을 보고 있는 동안 4분마다 이 브라우저의 번호로 시각만 남긴다. 누구인지는 남기지 않는다 */
+  async beat() {
+    if (document.hidden) return;
+    let me = {}; try { me = JSON.parse(localStorage.getItem(SEEN)) || {}; } catch (e) { me = this.me || {}; }
+    if (!/^[a-z0-9]{20}$/.test(me.id)) me = { id: [...crypto.getRandomValues(new Uint8Array(20))].map((x) => (x % 36).toString(36)).join(''), time: 0 };
+    if (Date.now() - me.time < 120000) return;
+    me.time = Date.now(); this.me = me; try { localStorage.setItem(SEEN, JSON.stringify(me)); } catch (e) { /* 저장을 막은 브라우저 */ }
+    try { await this.open(); await this.f.setDoc(this.ref('seen', me.id), { at: this.f.serverTimestamp() }); } catch (e) { /* 다음에 다시 남긴다 */ }
+  },
+  /* 메뉴를 열 때 수를 세고 1분 동안 다시 묻지 않는다. 접속 중은 최근 5분 */
+  crowd: null,
+  wantCrowd() {
+    const was = this.crowd;
+    if (was && (was.wait || Date.now() - was.time < (was.fail ? 15000 : 60000))) return was;
+    const now = this.crowd = { on: was ? was.on : undefined, all: was ? was.all : undefined, wait: true, time: Date.now() };
+    (async () => {
+      await this.open();
+      const { getDoc, getCount, query, collection, where, limit, Timestamp } = this.f;
+      const [on, all] = await Promise.all([getCount(query(collection(this.db, 'seen'), where('at', '>', Timestamp.fromMillis(Date.now() - 300000)), limit(1000))), getDoc(this.ref('stats', 'users'))]);
+      now.on = Math.max(1, on.data().count); now.all = all.exists() ? all.data().n : 0;
+    })().catch(() => { now.fail = true; }).finally(() => { now.wait = false; now.time = Date.now(); draw(); });
+    return now;
   },
   /* 이벤트: 누구나 보고 관리자만 올린다. 5분 동안 다시 묻지 않는다 */
   events: [], evAsked: null,
@@ -1017,10 +1046,10 @@ Object.assign(SCREENS, {
   constructor(props) { super(props); this.state = {}; }
   renderVals() {
     const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
-    const acct = this.props.account, dark = theme === 'dark', solo = showNav, T = [['스톤'], ['브론즈'], ['아이언'], ['실버', 80, '길드 가입, 스토리 해금'], ['골드', 110, '길드 생성 해금'], ['미스릴', 135, '승급별 츄리닝 해금'], ['오리하르콘', 160], ['아케이나이트', 210], ['아다만타이트', 245], ['에테르', 345, '스킬 마스터리 해금'], ['블랙미스릴', 460, '블랙 오브 해금'], ['데몬메탈', 549, '사역마 해금'], ['드라고노스', 605, '잠재된 힘 각성 해금'], ['라그나블러드', 705, '봉인된 신전 해금'], ['워프로스트', 779, '비스트 해금'], ['다크녹스', 859], ['블루어비스', 955], ['인피넌트', 1025], ['사이클로스', 1119], ['에이션트케나인', 1209], ['기가로크', 1310], ['아이젠하르트', 1409], ['다이아더스트', 1495], ['엘든우드', 1585], ['블리츠골드', 1665]];
+    const net = this.props.cloud || null, crowd = net && net.wantCrowd(), acct = this.props.account, dark = theme === 'dark', solo = showNav, T = [['스톤'], ['브론즈'], ['아이언'], ['실버', 80, '길드 가입, 스토리 해금'], ['골드', 110, '길드 생성 해금'], ['미스릴', 135, '승급별 츄리닝 해금'], ['오리하르콘', 160], ['아케이나이트', 210], ['아다만타이트', 245], ['에테르', 345, '스킬 마스터리 해금'], ['블랙미스릴', 460, '블랙 오브 해금'], ['데몬메탈', 549, '사역마 해금'], ['드라고노스', 605, '잠재된 힘 각성 해금'], ['라그나블러드', 705, '봉인된 신전 해금'], ['워프로스트', 779, '비스트 해금'], ['다크녹스', 859], ['블루어비스', 955], ['인피넌트', 1025], ['사이클로스', 1119], ['에이션트케나인', 1209], ['기가로크', 1310], ['아이젠하르트', 1409], ['다이아더스트', 1495], ['엘든우드', 1585], ['블리츠골드', 1665]];
     const mine = String(this.props.stage ?? '512'), n = T.findIndex((t) => t[1] > (Number(mine) || 0)), k = n < 0 ? 24 : n;
     const make = (name, list) => ({ name, items: list.map(([n, note, i, d]) => ({ name: n, note, d, open: () => go(i) })) });
-    return { theme, solo, dark, light: !dark, ground: solo ? 'var(--bg)' : 'transparent', close: () => go(-2), toHome: () => go(0), meShow: this.props.live && !acct ? 'none' : 'flex', meName: acct ? acct.name : '로그인', meNote: acct && acct.me ? '내 세팅 보기, 로그아웃' : '다른 기기에서도 기록이 이어져요', toMe: () => acct ? acct.open() : go(9),
+    return { theme, solo, dark, light: !dark, crowd: !!crowd && !(crowd.fail && crowd.all === undefined), crowdOn: crowd && crowd.on !== undefined ? crowd.on.toLocaleString() : '–', crowdAll: crowd && crowd.all !== undefined ? crowd.all.toLocaleString() : '–', ground: solo ? 'var(--bg)' : 'transparent', close: () => go(-2), toHome: () => go(0), meShow: this.props.live && !acct ? 'none' : 'flex', meName: acct ? acct.name : '로그인', meNote: acct && acct.me ? '내 세팅 보기, 로그아웃' : '다른 기기에서도 기록이 이어져요', toMe: () => acct ? acct.open() : go(9),
       track: dark ? 'var(--acc)' : '#AEB6C4', side: dark ? 'flex-end' : 'flex-start', themeNote: this.props.themeNote ?? (dark ? '어두운 화면으로 보는 중' : '밝은 화면으로 보는 중'),
       flip: () => this.props.onTheme ? this.props.onTheme() : this.setState({ t: dark ? 'light' : 'dark' }),
       sprite: (k % 5) * 25 + '% ' + Math.floor(k / 5) * 25 + '%', next: n < 0 ? '모두 도착' : T[k][0], mine: mine || '입력',
@@ -1405,7 +1434,7 @@ function start(kept) {
   trail = [fromHash()];
   $('pages').innerHTML = PAGES.map((p, i) => (i === 4 ? '' : `<div id="s${i}" class="page" hidden></div>`)).join('');
   draw();
-  if (HOSTED) cloud.resume();
+  if (HOSTED) { cloud.resume(); cloud.beat(); setInterval(() => cloud.beat(), 240000); }
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(pack);
