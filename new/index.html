@@ -37,7 +37,7 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 @media (prefers-reduced-motion:reduce){.drawer,.scrim,.sheet{animation:none}}
 .wp{display:block;filter:var(--wpf);image-rendering:pixelated;background:url(souls.png) 0 0/1000% 1000%}
 .sk,.sp,.pr{display:block;image-rendering:pixelated}
-.se{display:block;border-radius:14px;image-rendering:pixelated;background-image:url(seasons.png)}
+.se{display:block;border-radius:14px;image-rendering:pixelated;background-image:url(seasons.png?v=4)}
 .sk{background-image:url(skills.png);background-size:800% 600%}
 .sp{background-image:url(spirits.png);background-size:600% 400%}
 .pr{background-image:url(tiers.png);background-size:500% 500%}
@@ -1109,7 +1109,7 @@ Object.assign(SCREENS, {
   }
   },
   /* 시즌 스킬: 시즌 하나에 한 덩어리. 어디에 넣어도 시작일 최신순으로 정렬된다.
-     스킬은 [이름, 속성, seasons.png에서 몇 번째 그림, 공지에 적힌 효과 그대로]. 그림은 32x32를 오른쪽에 이어 붙인다 */
+     스킬은 [이름, 속성, seasons.png에서 몇 번째 그림, 공지에 적힌 효과 그대로]. 그림은 32x32를 오른쪽에 이어 붙이고, 파일을 바꾸면 위쪽 .se의 seasons.png?v= 숫자를 그림 수로 고친다(예전 그림이 남지 않게) */
   ASeason: class extends Logic {
   renderVals() {
     const theme = this.props.theme ?? 'light', go = (i) => this.props.onGo && this.props.onGo(i);
