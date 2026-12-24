@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>물멍위키</title>
-<meta name="description" content="모바일 게임 슬레이어 키우기의 공략 앱입니다. 다음 승급, 오늘 할 일, 다이아와 제작 순서를 체크하고 스킬 세팅과 블랙 오브 계산기를 씁니다. 흰 바탕에 파란 포인트와 유리 느낌 메뉴이며 블랙 테마가 있습니다. 게임 가이드, 위키, 도감 앱입니다.">
+<meta name="description" content="모바일 게임 슬레이어 키우기의 공략 앱입니다. 다음 승급, 일일 숙제, 다이아와 제작 순서를 체크하고 스킬 세팅과 블랙 오브 계산기를 씁니다. 흰 바탕에 파란 포인트와 유리 느낌 메뉴이며 블랙 테마가 있습니다. 게임 가이드, 위키, 도감 앱입니다.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -290,11 +290,18 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 <div style="border-radius: 20px; overflow: hidden; background: var(--soft); display: flex; flex-direction: column"><sc-for list="{{events}}" as="e"><div style="padding: 0 16px; background: {{e.cover}}; color: {{e.ink}}"><div style="border-bottom: 1px solid {{e.rule}}"><a href="{{e.url}}" target="_blank" rel="noopener noreferrer" style="min-height: {{e.tall}}; box-sizing: border-box; padding: 11px 0; color: inherit; text-decoration: none; display: flex; align-items: {{e.sit}}; justify-content: space-between; gap: 12px"><span style="min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px"><span style="padding: 2px 9px; border-radius: 11px; background: {{e.bg}}; color: {{e.chip}}; font-size: 12px; font-weight: 700">{{e.kind}}</span><span style="font-weight: 600; line-height: 1.35; overflow-wrap: anywhere">{{e.title}}</span><span style="font-size: 13px; color: {{e.dim}}">{{e.when}}</span></span><span style="flex: none; padding: {{e.tagPad}}; border-radius: 13px; background: {{e.tagBg}}; font-size: 13px; font-weight: 700; color: {{e.tone}}">{{e.left}}</span></a></div></div></sc-for><sc-if value="{{evNone}}"><p style="margin: 0; padding: 18px 16px; font-size: 14px; color: var(--sub)">{{evNote}}</p></sc-if></div>
 </section>
 <button type="button" onClick="{{toOrb}}" style="flex: none; position: relative; overflow: hidden; height: 84px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--acc); color: #FFFFFF; font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: pointer"><span style="font-size: 18px; font-weight: 700; letter-spacing: -0.03em">블랙 오브 계산기</span><span style="font-size: 14px">바꾸면 이득인지 바로 비교</span><svg aria-hidden="true" width="104" height="104" viewBox="0 0 132 132" style="position: absolute; right: -10px; top: -2px"><circle cx="66" cy="66" r="52" fill="#10162E"></circle><circle cx="58" cy="57" r="38" fill="#1D2750"></circle><circle cx="52" cy="50" r="22" fill="#34427A"></circle><path d="M34 52a36 36 0 0 1 24-22" fill="none" stroke="#C9D6FF" stroke-width="6" stroke-linecap="round"></path></svg></button>
-<section style="flex: none; display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.03em">오늘 할 일</h2><span style="font-weight: 600; color: var(--blue)">{{count}}</span></div>
-<sc-for list="{{tasks}}" as="t"><button type="button" aria-pressed="{{t.done}}" onClick="{{t.toggle}}" style="min-height: 52px; padding: 0; border: 0; background: transparent; color: {{t.ink}}; font: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{t.name}}</span><span style="font-size: 13px; color: var(--sub)">{{t.sub}}</span></span><span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: {{t.box}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{t.tick}}" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.500 6.500 12 13 4.500"></path></svg></span></button></sc-for>
+<section aria-label="일일 숙제" style="flex: none; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.03em">일일 숙제 <span style="font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--sub)">순서대로</span></h2><span style="font-weight: 600; color: var(--blue)">{{count}}</span></div>
+<div style="display: flex; flex-direction: column"><sc-for list="{{tasks}}" as="t"><div style="position: relative; display: flex; flex-direction: column"><span aria-hidden="true" style="position: absolute; left: 13px; top: {{t.top}}; bottom: {{t.bottom}}; width: 2px; background: var(--off)"></span><button type="button" aria-pressed="{{t.done}}" onClick="{{t.toggle}}" style="position: relative; min-height: 52px; padding: 4px 0; border: 0; background: transparent; color: {{t.ink}}; font: inherit; text-align: left; display: flex; align-items: center; gap: 14px; cursor: pointer"><span style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: {{t.box}}; color: {{t.num}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center"><span style="display: {{t.noShow}}">{{t.no}}</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" style="display: {{t.okShow}}"><path d="M3 8.500 6.500 12 13 4.500"></path></svg></span><span style="flex: 1; min-width: 0; padding-right: {{t.room}}; display: flex; flex-direction: column"><span style="font-weight: 600; line-height: 1.35">{{t.name}}</span><span style="display: {{t.subShow}}; white-space: pre-line; font-size: 13px; line-height: 1.35; color: var(--sub)">{{t.sub}}</span></span></button><button type="button" id="{{t.id}}" aria-label="{{t.scroll}} 효과 보기" onClick="{{t.look}}" style="display: {{t.scShow}}; position: absolute; right: 0; top: 4px; height: 44px; padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer"><span style="height: 32px; padding: 0 11px 0 9px; border-radius: 16px; background: var(--water); color: var(--waterInk); font-size: 13px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 5px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M7 4h11a2 2 0 0 1 2 2v2h-4M16 8V6a2 2 0 0 1 2-2M16 8v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2h9v2a2 2 0 0 0 2 2M5 16V6a2 2 0 0 1 2-2M8.500 8.500h4M8.500 12h4"></path></svg>{{t.scroll}}</span></button></div></sc-for></div>
 </section>
 </div>
+<sc-if value="{{opened}}"><div style="position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end">
+<button type="button" aria-label="효과 닫기" tabindex="-1" onClick="{{close}}" class="scrim" style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: var(--scrim); cursor: pointer"></button>
+<section role="dialog" aria-modal="true" aria-label="{{w.name}} 효과" class="sheet" style="position: relative; box-sizing: border-box; padding: 20px 24px 28px; border-radius: 32px 32px 0 0; background: var(--sheet); display: flex; flex-direction: column; gap: 16px">
+<header style="flex: none; display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--water); color: var(--waterInk); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M7 4h11a2 2 0 0 1 2 2v2h-4M16 8V6a2 2 0 0 1 2-2M16 8v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2h9v2a2 2 0 0 0 2 2M5 16V6a2 2 0 0 1 2-2M8.500 8.500h4M8.500 12h4"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; color: var(--sub)">스크롤 효과</span><h2 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.04em">{{w.name}}</h2></span><button type="button" id="sheet-close" aria-label="효과 닫기" onClick="{{close}}" style="flex: none; align-self: flex-start; width: 44px; height: 44px; margin: -4px -12px 0 0; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" style="display: block; margin: 0 auto"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></header>
+<div style="padding: 16px 18px; border-radius: 20px; background: var(--cell); display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-size: 16px; font-weight: 600">{{w.what}}</span><b style="font-size: 30px; line-height: 1.2; letter-spacing: -0.03em; color: var(--blue)">{{w.much}}</b></div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: var(--sub)">쓰는 숙제</span><sc-for list="{{w.uses}}" as="u"><span style="min-height: 44px; display: flex; align-items: center; gap: 12px; font-weight: 600"><span style="flex: none; width: 26px; height: 26px; border-radius: 13px; background: var(--hole); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{u.no}}</span>{{u.name}}</span></sc-for></div>
+</section></div></sc-if>
 </div>
 </template>
 
@@ -523,7 +530,7 @@ body{background:#E6EBF4;display:grid;place-items:center}body[data-tone=dark]{bac
 {
 /* 처음 여는 사람에게 보일 빈 상태 */
 const START = {
-  AHome: { done: [], day: '' },
+  AHome: { hw: [], day: '' },
   AOrb: { v: Array.from({ length: 8 }, () => ['없음', 0]), at: 0 },
   ADiamond: { now: 0, view: 0, pack: false },
   ACraft: { tab: 0, at: [0, 0], own: [0, 0] },
@@ -1110,7 +1117,7 @@ Object.assign(SCREENS, {
   renderVals() {
     const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
     const o = this.state.o;
-    const X = [['골드 스크롤', '골드 획득량 300% 상승', '용의 협곡, 폐쇄된 대광산', '주말 핫타임 2배, 골드 이벤트 버프 2배와 겹치면 골드 12배 구간을 만들 수 있어 골드 콘텐츠 직전에 사용하는 것이 가장 좋습니다.'], ['경험치 스크롤', '경험치 획득량 300% 상승', '수련 동굴', '주말 핫타임 2배와 함께 사용하면 수련 동굴에서 경험치 6배 효율을 챙길 수 있습니다.'], ['강화 큐브 스크롤', '강화 큐브 획득량 300% 상승', '시공의 균열', '시공의 균열은 골드/경험치 핫타임 효율과 직접 연결되지 않으므로 핫타임 수령 전에 먼저 처리하는 것이 좋습니다.'], ['장비 스크롤', '장비 획득량 300% 상승', '자사 방치', '골드 12배 구간이 끝난 뒤 장비 스크롤을 사용하고 자동사냥을 이어가면 장비 파밍 효율을 챙길 수 있습니다.'], ['주말 핫타임', '골드/경험치 획득량 200% 상승', '토/일 00:10 이후 우편 수령', '수령 즉시 시간이 흐르기 때문에 시공의 균열을 먼저 처리한 뒤, 수련 동굴과 골드 콘텐츠를 몰아서 진행하는 것이 좋습니다.'], ['이벤트 버프', '선택한 재화 획득량 200% 상승', '원하는 콘텐츠 직전에 선택', '골드 이벤트 버프는 수련 동굴 이후에 선택해야 버프 시간을 용의 협곡과 폐쇄된 대광산에 온전히 사용할 수 있습니다.']];
+    const X = [['골드 스크롤', '골드 획득량 300% 상승', '용의 협곡, 폐쇄된 대광산', '주말 핫타임 2배, 골드 이벤트 버프 2배와 겹치면 골드 12배 구간을 만들 수 있어 골드 콘텐츠 직전에 사용하는 것이 가장 좋습니다.'], ['경험치 스크롤', '경험치 획득량 300% 상승', '수련 동굴', '주말 핫타임 2배와 함께 사용하면 수련 동굴에서 경험치 6배 효율을 챙길 수 있습니다.'], ['강화 큐브 스크롤', '강화 큐브 획득량 300% 상승', '시공의 균열', '시공의 균열은 골드/경험치 핫타임 효율과 직접 연결되지 않으므로 핫타임 수령 전에 먼저 처리하는 것이 좋습니다.'], ['장비 스크롤', '장비 획득 확률 200% 상승', '자사 방치', '골드 12배 구간이 끝난 뒤 장비 스크롤을 사용하고 자동사냥을 이어가면 장비 파밍 효율을 챙길 수 있습니다.'], ['주말 핫타임', '골드/경험치 획득량 200% 상승', '토/일 00:10 이후 우편 수령', '수령 즉시 시간이 흐르기 때문에 시공의 균열을 먼저 처리한 뒤, 수련 동굴과 골드 콘텐츠를 몰아서 진행하는 것이 좋습니다.'], ['이벤트 버프', '선택한 재화 획득량 200% 상승', '원하는 콘텐츠 직전에 선택', '골드 이벤트 버프는 수련 동굴 이후에 선택해야 버프 시간을 용의 협곡과 폐쇄된 대광산에 온전히 사용할 수 있습니다.']];
     return { theme, showNav, back: () => go(-1), fx: X.map(([t, e, u, r], i) => ({ t, e, u, r, on: i === o, turn: i === o ? 'rotate(180deg)' : 'none', flip: () => this.setState({ o: i === o ? -1 : i }) })) };
   }
   },
@@ -1301,13 +1308,18 @@ Object.assign(SCREENS, {
   },
   /* 홈 */
   AHome: class extends Logic {
-  constructor(props) { super(props); this.state = { done: [] }; }
+  constructor(props) { super(props); this.state = { hw: [] }; }
   renderVals() {
     const theme = this.state.t ?? this.props.theme ?? 'light', showNav = this.props.showNav ?? true, go = (i) => this.props.onGo && this.props.onGo(i);
     const acct = this.props.account, me = this.props.mine, end = me.next < 0, to = end ? 0 : RANKS[me.next][1] || 0, from = RANKS[me.k][1] || 0, gap = to - me.st, name = me.known ? RANKS[me.k][0] : '어디까지 왔나요?';
     const d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-');
-    const done = this.state.day && this.state.day !== today ? [] : this.state.done;
-    const data = [['수련 동굴 5회', '경험치 스크롤 켜기'], ['4자사 돌리기', '골드 스크롤, 신속 원콤 나는 곳'], ['시공의 균열 3회', '강화 큐브 스크롤 켜기'], ['18자사 돌리기', '장비 스크롤, 전광석화 원콤 나는 곳'], ['신수 교감 5회', '첫 회 무료, 총 1,000 다이아'], ['길드 지원 상자 받기', '길드 상점 오늘의 상품, 무료']];
+    /* hw: 오늘 끝낸 숙제 번호. 날이 바뀌면 비운다 */
+    const done = this.state.day && this.state.day !== today ? [] : this.state.hw || [];
+    /* 이름, 설명, 켤 스크롤 */
+    const data = [['출석 보상 받기'], ['일일퀘스트 완료하기'], ['무료 소환', '무기 → 악세 → 스킬카드'], ['상점 → 재화 탭', '무료 다이아, 무료 에메랄드'], ['신수 교감 5회', '첫 회 무료, 총 1,000 다이아'], ['길드 상점', '길드 지원 상자 구매'], ['모험: 잠자는 은신처'], ['모험: 순환의 숲'],
+      ['모험: 수련 동굴', '수행의 축복 켜고', '수행'], ['4자사 (수행 + 황금)', '황금의 축복 추가\n신속 원콤 나는 곳', '황금'], ['모험: 시공의 균열', '연성의 축복 켜고', '연성'], ['18자사 (연성 + 전장)', '전장의 축복 추가\n전광석화 원콤 나는 곳', '전장']];
+    const fx = { 수행: ['경험치 획득', '300%', [8, 9]], 황금: ['골드 획득', '300%', [9]], 연성: ['강화 큐브 획득', '300%', [10, 11]], 전장: ['장비 획득 확률', '200%', [11]] };
+    const pick = this.state.pick, f = fx[pick], focus = (id) => setTimeout(() => { const el = document.getElementById(id); if (el) el.focus({ preventScroll: true }); }, 0);
     /* 홈에는 진행 중과 예정만 세 개까지 */
     const net = this.props.cloud || null, load = net && net.wantEvents(), coming = [...eventsBy(net, 0), ...eventsBy(net, 1)], events = ruled(coming.slice(0, 3), net);
     return { theme, showNav, light: theme === 'light', dark: theme === 'dark',
@@ -1317,10 +1329,13 @@ Object.assign(SCREENS, {
       bar: end ? '100%' : !me.st || !to ? '0%' : Math.max(0, Math.min(100, Math.round((me.st - from) / (to - from) * 100))) + '%',
       meShow: this.props.live && !acct ? 'none' : 'flex', meName: acct ? acct.name : '로그인', meLabel: acct && acct.me ? acct.me + ', 내 정보 보기' : '로그인', meBg: acct && acct.me ? 'var(--soft)' : 'var(--acc)', meInk: acct && acct.me ? 'var(--ink)' : '#FFFFFF', toMe: () => acct ? acct.open() : go(9),
       toPromo: () => go(1), toOrb: () => go(3), toWiki: () => go(8),
-      count: done.length + '/6',
-      tasks: data.map(([name, sub], i) => {
+      opened: !!f, close: () => { this.setState({ pick: null }); focus('hw-' + pick); }, w: f ? { name: pick + '의 축복', what: f[0], much: f[1], uses: f[2].map((i) => ({ no: i + 1, name: data[i][0] })) } : {},
+      count: done.length + '/' + data.length,
+      tasks: data.map(([name, sub, sc], i) => {
         const d = done.includes(i);
-        return { name, sub, done: d, ink: d ? 'var(--sub)' : 'var(--ink)', box: d ? 'var(--acc)' : 'var(--off)', tick: d ? '#FFFFFF' : 'transparent', toggle: () => this.setState({ day: today, done: d ? done.filter((x) => x !== i) : [...done, i] }) };
+        return { name, sub, subShow: sub ? 'block' : 'none', no: i + 1, done: d, ink: d ? 'var(--sub)' : 'var(--ink)', box: d ? 'var(--acc)' : 'var(--off)', num: 'var(--ink)', noShow: d ? 'none' : 'inline', okShow: d ? 'block' : 'none', top: i ? '0' : '50%', bottom: i < data.length - 1 ? '0' : '50%',
+          id: sc ? 'hw-' + sc : 'hw' + i, scroll: sc ? sc + '의 축복' : '', scShow: sc ? 'block' : 'none', room: sc ? '112px' : '0', look: () => { this.setState({ pick: sc }); focus('sheet-close'); },
+          toggle: () => this.setState({ day: today, hw: d ? done.filter((x) => x !== i) : [...done, i] }) };
       }) };
   }
   },
