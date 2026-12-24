@@ -1318,16 +1318,17 @@ Object.assign(SCREENS, {
     const done = this.state.day && this.state.day !== today ? [] : this.state.hw || [];
     /* 이름, 설명, 켤 스크롤 */
     const data = [['출석 보상 받기'], ['일일퀘스트 완료하기'], ['무료 소환', '무기 → 악세 → 스킬카드'], ['상점 → 재화 탭', '무료 다이아, 무료 에메랄드'], ['신수 교감 5회', '첫 회 무료, 총 1,000 다이아'], ['길드 상점', '길드 지원 상자 구매'], ['모험: 잠자는 은신처'], ['모험: 순환의 숲'],
-      ['모험: 수련 동굴', '수행의 축복 켜고', '수행'], ['4자사 (수행 + 황금)', '황금의 축복 추가\n신속 원콤 나는 곳', '황금'], ['모험: 시공의 균열', '연성의 축복 켜고', '연성'], ['18자사 (연성 + 전장)', '전장의 축복 추가\n전광석화 원콤 나는 곳', '전장']];
+      ['모험: 수련 동굴', '수행의 축복 켜고', '수행'], ['4자사 (수행 + 황금)', '황금의 축복 추가\n신속 원콤 나는 곳', '황금'], ['모험: 시공의 균열', '연성의 축복 켜고', '연성'], ['18자사 (연성 + 전장)', '전장의 축복 추가\n전광석화 원콤 나는 곳', '전장'],
+      ['스킬 연마'], ['영혼 구슬 획득'], ['블랙 마나 획득', '블랙 오브'], ['신상 기원', '봉인된 신전']];
     const fx = { 수행: ['경험치 획득', '300%', [8, 9]], 황금: ['골드 획득', '300%', [9]], 연성: ['강화 큐브 획득', '300%', [10, 11]], 전장: ['장비 획득 확률', '200%', [11]] };
     const pick = this.state.pick, f = fx[pick], focus = (id) => setTimeout(() => { const el = document.getElementById(id); if (el) el.focus({ preventScroll: true }); }, 0);
     /* 홈에는 진행 중과 예정만 세 개까지 */
     const net = this.props.cloud || null, load = net && net.wantEvents(), coming = [...eventsBy(net, 0), ...eventsBy(net, 1)], events = ruled(coming.slice(0, 3), net);
-    /* 앞의 6개는 매일 기본, 나머지가 순서대로 하는 숙제다 */
-    const BASE = 6, based = done.filter((i) => i < BASE).length;
+    /* 6~11번이 순서대로 하는 숙제, 나머지는 매일 기본이다. 체크 기록이 번호로 남으니 새 항목은 맨 뒤에 붙인다 */
+    const BASE = 6, END = 12, work = (i) => i >= BASE && i < END, basics = data.map((_, i) => i).filter((i) => !work(i)), based = done.filter((i) => !work(i)).length;
     const tasks = data.map(([name, sub, sc], i) => {
         const d = done.includes(i);
-        return { name, sub, subShow: sub ? 'block' : 'none', no: i - BASE + 1, done: d, ink: d ? 'var(--sub)' : 'var(--ink)', box: d ? 'var(--acc)' : 'var(--off)', num: 'var(--ink)', noShow: d ? 'none' : 'inline', okShow: d ? 'block' : 'none', top: i > BASE ? '0' : '50%', bottom: i < data.length - 1 ? '0' : '50%',
+        return { name, sub, subShow: sub ? 'block' : 'none', no: i - BASE + 1, done: d, ink: d ? 'var(--sub)' : 'var(--ink)', box: d ? 'var(--acc)' : 'var(--off)', num: 'var(--ink)', noShow: d ? 'none' : 'inline', okShow: d ? 'block' : 'none', top: i > BASE ? '0' : '50%', bottom: i < END - 1 ? '0' : '50%',
           id: sc ? 'hw-' + sc : 'hw' + i, scroll: sc ? sc + '의 축복' : '', scShow: sc ? 'block' : 'none', room: sc ? '112px' : '0', look: () => { this.setState({ pick: sc }); focus('sheet-close'); },
           toggle: () => this.setState({ day: today, hw: d ? done.filter((x) => x !== i) : [...done, i] }) };
     });
@@ -1339,8 +1340,8 @@ Object.assign(SCREENS, {
       meShow: this.props.live && !acct ? 'none' : 'flex', meName: acct ? acct.name : '로그인', meLabel: acct && acct.me ? acct.me + ', 내 정보 보기' : '로그인', meBg: acct && acct.me ? 'var(--soft)' : 'var(--acc)', meInk: acct && acct.me ? 'var(--ink)' : '#FFFFFF', toMe: () => acct ? acct.open() : go(9),
       toPromo: () => go(1), toOrb: () => go(3), toWiki: () => go(8),
       opened: !!f, close: () => { this.setState({ pick: null }); focus('hw-' + pick); }, w: f ? { name: pick + '의 축복', what: f[0], much: f[1], uses: f[2].map((i) => ({ no: i - BASE + 1, name: data[i][0] })) } : {},
-      count: done.filter((i) => i >= BASE).length + '/' + (data.length - BASE), base: tasks.slice(0, BASE), tasks: tasks.slice(BASE), baseCount: based + '/' + BASE, baseText: based < BASE ? '모두 체크' : '모두 해제',
-      baseOpen: !!this.state.i, baseTurn: this.state.i ? 'rotate(180deg)' : 'none', baseFlip: () => this.setState({ i: !this.state.i }), baseAll: () => this.setState({ day: today, hw: [...done.filter((i) => i >= BASE), ...(based < BASE ? [0, 1, 2, 3, 4, 5] : [])] }),
+      count: done.filter(work).length + '/' + (END - BASE), base: basics.map((i) => tasks[i]), tasks: tasks.slice(BASE, END), baseCount: based + '/' + basics.length, baseText: based < basics.length ? '모두 체크' : '모두 해제',
+      baseOpen: !!this.state.i, baseTurn: this.state.i ? 'rotate(180deg)' : 'none', baseFlip: () => this.setState({ i: !this.state.i }), baseAll: () => this.setState({ day: today, hw: [...done.filter(work), ...(based < basics.length ? basics : [])] }),
       };
   }
   },
